@@ -192,6 +192,9 @@
     <string name="profile_subtitle">Keep your details and progress photos in one place.</string>
     <string name="profile_details">Personal details</string>
     <string name="profile_name_label">Name</string>
+    <string name="profile_height_label">Height (optional)</string>
+    <string name="profile_height_unit">cm</string>
+    <string name="profile_height_error">Enter a height greater than 0 cm.</string>
     <string name="profile_weight_label">Weight</string>
     <string name="profile_weight_unit">kg</string>
     <string name="profile_goal_label">Fitness goal</string>
