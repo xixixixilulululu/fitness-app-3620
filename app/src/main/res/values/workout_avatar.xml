@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="workout_avatar_height">252dp</dimen>
+    <string name="workout_avatar_title">Training focus</string>
+    <string name="workout_avatar_instruction">Drag to rotate. Tap a body area or choose it below.</string>
+    <string name="workout_avatar_add_measurements">Add measurements in Profile</string>
+    <string name="workout_avatar_edit_measurements">Edit measurements in Profile</string>
+</resources>

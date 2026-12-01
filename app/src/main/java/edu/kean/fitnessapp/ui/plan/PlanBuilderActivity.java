@@ -26,6 +26,7 @@ import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 
 public class PlanBuilderActivity extends AppCompatActivity {
+    public static final String EXTRA_INITIAL_FOCUS = "extra_initial_focus";
     public static final String EXTRA_SELECTION = "extra_plan_selection";
     public static final String EXTRA_RECOMMENDATION = "extra_plan_recommendation";
     private static final String STATE_STEP = "current_step";
@@ -58,6 +59,12 @@ public class PlanBuilderActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             currentStep = savedInstanceState.getInt(STATE_STEP, 0);
+        } else {
+            int focusChipId = chipIdForFocus(getIntent().getStringExtra(EXTRA_INITIAL_FOCUS));
+            if (focusChipId != View.NO_ID) {
+                ChipGroup focusGroup = findViewById(R.id.focus_group);
+                focusGroup.check(focusChipId);
+            }
         }
         updateStep();
 
@@ -218,6 +225,15 @@ public class PlanBuilderActivity extends AppCompatActivity {
         if (id == R.id.focus_core) return PlanSelection.FOCUS_CORE;
         if (id == R.id.focus_cardio) return PlanSelection.FOCUS_CARDIO;
         return PlanSelection.FOCUS_FULL_BODY;
+    }
+
+    private int chipIdForFocus(@Nullable String focus) {
+        if (PlanSelection.FOCUS_UPPER_BODY.equals(focus)) return R.id.focus_upper_body;
+        if (PlanSelection.FOCUS_LOWER_BODY.equals(focus)) return R.id.focus_lower_body;
+        if (PlanSelection.FOCUS_CORE.equals(focus)) return R.id.focus_core;
+        if (PlanSelection.FOCUS_CARDIO.equals(focus)) return R.id.focus_cardio;
+        if (PlanSelection.FOCUS_FULL_BODY.equals(focus)) return R.id.focus_full_body;
+        return View.NO_ID;
     }
 
     private int weeksFromId(int id) {
