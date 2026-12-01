@@ -208,4 +208,17 @@
     <string name="profile_choose_photo">Choose photo</string>
     <string name="profile_photo_permission_error">Could not keep permission to access this photo.</string>
     <string name="profile_photo_load_error">The selected photo could not be opened.</string>
+    <!-- Profile upgrades: weight diary and connecting profile to existing screens. -->
+    <string name="home_greeting">Hi, %1$s!</string>
+    <string name="profile_current_plan_title">Your active workout plan</string>
+    <string name="profile_weight_history_title">Weight history</string>
+    <string name="profile_weight_help">Enter your weight above and tap Log weight. Each entry includes the date and time.</string>
+    <string name="profile_log_weight">Log weight</string>
+    <string name="profile_weight_logged">Weight logged on this device.</string>
+    <string name="profile_weight_required">Enter your weight before logging it.</string>
+    <string name="profile_weight_empty">No weight entries yet.</string>
+    <string name="profile_weight_no_change">Log your weight to track changes over time.</string>
+    <string name="profile_weight_change_format">Change since first log: %1$+.1f kg</string>
+    <string name="profile_remove_photo">Remove photo</string>
+    <string name="profile_photo_removed">Photo removed from Profile.</string>
 </resources>

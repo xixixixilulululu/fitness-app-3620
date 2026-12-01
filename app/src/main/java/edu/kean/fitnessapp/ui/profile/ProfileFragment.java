@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,6 +22,13 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+import edu.kean.fitnessapp.MainActivity;
+import edu.kean.fitnessapp.data.AppPreferences;
 
 import edu.kean.fitnessapp.R;
 import edu.kean.fitnessapp.data.ProfilePreferences;
@@ -34,6 +42,11 @@ public class ProfileFragment extends Fragment {
     private TextInputEditText lifestyleInput;
     private ImageView beforeImage;
     private ImageView afterImage;
+    private TextView weightHistoryText;
+    private TextView weightChangeText;
+    private TextView activePlanText;
+    private View removeBeforeButton;
+    private View removeAfterButton;
 
     private final ActivityResultLauncher<String[]> pickBeforePhoto =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(),
@@ -61,27 +74,49 @@ public class ProfileFragment extends Fragment {
         lifestyleInput = view.findViewById(R.id.profile_lifestyle);
         beforeImage = view.findViewById(R.id.profile_before_image);
         afterImage = view.findViewById(R.id.profile_after_image);
+        weightHistoryText = view.findViewById(R.id.profile_weight_history);
+        weightChangeText = view.findViewById(R.id.profile_weight_change);
+        activePlanText = view.findViewById(R.id.profile_active_plan_name);
+        removeBeforeButton = view.findViewById(R.id.profile_remove_before);
+        removeAfterButton = view.findViewById(R.id.profile_remove_after);
 
         nameInput.setText(preferences.getName());
         weightInput.setText(preferences.getWeightKg());
         goalInput.setText(preferences.getGoal());
         lifestyleInput.setText(preferences.getLifestyle());
 
-        view.findViewById(R.id.profile_save_button).setOnClickListener(v -> saveDetails());
+        view.findViewById(R.id.profile_save_button).setOnClickListener(v -> saveDetails(true));
+        view.findViewById(R.id.profile_log_weight_button).setOnClickListener(v -> logWeight());
+        view.findViewById(R.id.profile_open_plan_button).setOnClickListener(v -> {
+            if (requireActivity() instanceof MainActivity) {
+                ((MainActivity) requireActivity()).selectNavigationItem(R.id.nav_my_plan);
+            }
+        });
         view.findViewById(R.id.profile_choose_before).setOnClickListener(v ->
                 pickBeforePhoto.launch(new String[]{"image/*"}));
         view.findViewById(R.id.profile_choose_after).setOnClickListener(v ->
                 pickAfterPhoto.launch(new String[]{"image/*"}));
 
-        showPhoto(preferences.getBeforePhotoUri(), beforeImage);
-        showPhoto(preferences.getAfterPhotoUri(), afterImage);
+        removeBeforeButton.setOnClickListener(v -> removePhoto(true));
+        removeAfterButton.setOnClickListener(v -> removePhoto(false));
+        refreshPhotoPreviews();
+        refreshProgress();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (preferences != null) {
+            refreshProgress();
+            refreshPhotoPreviews();
+        }
     }
 
     private String textOf(TextInputEditText field) {
         return field.getText() == null ? "" : field.getText().toString().trim();
     }
 
-    private void saveDetails() {
+    private boolean saveDetails(boolean showToast) {
         String name = textOf(nameInput);
         String weightKg = textOf(weightInput);
         String goal = textOf(goalInput);
@@ -92,15 +127,76 @@ public class ProfileFragment extends Fragment {
                 double weight = Double.parseDouble(weightKg);
                 if (Double.isNaN(weight) || Double.isInfinite(weight) || weight <= 0) {
                     weightInput.setError(getString(R.string.profile_weight_error));
-                    return;
+                    return false;
                 }
             } catch (NumberFormatException e) {
                 weightInput.setError(getString(R.string.profile_weight_error));
-                return;
+                return false;
             }
         }
         preferences.saveDetails(name, weightKg, goal, lifestyle);
-        Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
+        if (showToast) {
+            Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
+        }
+        return true;
+    }
+
+    private void logWeight() {
+        String value = textOf(weightInput);
+        if (value.isEmpty()) {
+            weightInput.setError(getString(R.string.profile_weight_required));
+            return;
+        }
+        if (!saveDetails(false)) return;
+        preferences.addWeightEntry(Double.parseDouble(value));
+        refreshProgress();
+        Toast.makeText(requireContext(), R.string.profile_weight_logged, Toast.LENGTH_SHORT).show();
+    }
+
+    private void refreshProgress() {
+        List<ProfilePreferences.WeightEntry> history = preferences.getWeightHistory();
+        if (history.isEmpty()) {
+            weightHistoryText.setText(R.string.profile_weight_empty);
+            weightChangeText.setText(R.string.profile_weight_no_change);
+        } else {
+            SimpleDateFormat format = new SimpleDateFormat("MMM d, yyyy  h:mm a", Locale.getDefault());
+            StringBuilder lines = new StringBuilder();
+            int firstShown = Math.max(0, history.size() - 5);
+            for (int i = history.size() - 1; i >= firstShown; i--) {
+                ProfilePreferences.WeightEntry entry = history.get(i);
+                lines.append(format.format(new Date(entry.timestamp)))
+                        .append("  —  ")
+                        .append(String.format(Locale.getDefault(), "%.1f kg", entry.kilograms));
+                if (i > firstShown) lines.append("\n");
+            }
+            weightHistoryText.setText(lines.toString());
+            double difference = history.get(history.size() - 1).kilograms
+                    - history.get(0).kilograms;
+            weightChangeText.setText(getString(R.string.profile_weight_change_format, difference));
+        }
+        AppPreferences workout = new AppPreferences(requireContext());
+        activePlanText.setText(workout.hasActivePlan()
+                ? workout.getActivePlanName() : getString(R.string.no_active_plan));
+    }
+
+    private void refreshPhotoPreviews() {
+        if (preferences == null || beforeImage == null || afterImage == null) return;
+        String before = preferences.getBeforePhotoUri();
+        String after = preferences.getAfterPhotoUri();
+        showPhoto(before, beforeImage);
+        showPhoto(after, afterImage);
+        removeBeforeButton.setEnabled(before != null && !before.isEmpty());
+        removeAfterButton.setEnabled(after != null && !after.isEmpty());
+    }
+
+    private void removePhoto(boolean before) {
+        if (before) {
+            preferences.clearBeforePhoto();
+        } else {
+            preferences.clearAfterPhoto();
+        }
+        refreshPhotoPreviews();
+        Toast.makeText(requireContext(), R.string.profile_photo_removed, Toast.LENGTH_SHORT).show();
     }
 
     private void savePhoto(Uri uri, boolean before) {
@@ -110,10 +206,10 @@ public class ProfileFragment extends Fragment {
                     uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (before) {
                 preferences.saveBeforePhotoUri(uri.toString());
-                showPhoto(uri.toString(), beforeImage);
+                refreshPhotoPreviews();
             } else {
                 preferences.saveAfterPhotoUri(uri.toString());
-                showPhoto(uri.toString(), afterImage);
+                refreshPhotoPreviews();
             }
         } catch (SecurityException e) {
             Toast.makeText(requireContext(), R.string.profile_photo_permission_error,
@@ -144,7 +240,7 @@ public class ProfileFragment extends Fragment {
                 Bitmap bitmap = BitmapFactory.decodeStream(stream, null, options);
                 if (bitmap != null) imageView.setImageBitmap(bitmap);
             }
-        } catch (IOException | SecurityException e) {
+        } catch (IOException | SecurityException | IllegalArgumentException e) {
             Toast.makeText(requireContext(), R.string.profile_photo_load_error,
                     Toast.LENGTH_SHORT).show();
         }

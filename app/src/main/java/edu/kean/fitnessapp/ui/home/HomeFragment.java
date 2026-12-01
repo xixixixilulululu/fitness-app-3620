@@ -21,6 +21,7 @@ import java.util.Collections;
 import edu.kean.fitnessapp.MainActivity;
 import edu.kean.fitnessapp.R;
 import edu.kean.fitnessapp.data.AppPreferences;
+import edu.kean.fitnessapp.data.ProfilePreferences;
 import edu.kean.fitnessapp.data.PlanRepository;
 import edu.kean.fitnessapp.data.TrainerRepository;
 import edu.kean.fitnessapp.model.TrainerPlan;
@@ -28,6 +29,7 @@ import edu.kean.fitnessapp.model.WorkoutPlan;
 
 public class HomeFragment extends Fragment {
     private AppPreferences preferences;
+    private TextView homeTitle;
     private TextView planName;
     private TextView planSummary;
     private TextView workoutName;
@@ -49,6 +51,7 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         preferences = new AppPreferences(requireContext());
+        homeTitle = view.findViewById(R.id.home_title_text);
         planName = view.findViewById(R.id.home_plan_name);
         planSummary = view.findViewById(R.id.home_plan_summary);
         workoutName = view.findViewById(R.id.home_workout_name);
@@ -82,6 +85,9 @@ public class HomeFragment extends Fragment {
     }
 
     private void refresh() {
+        String name = new ProfilePreferences(requireContext()).getName();
+        homeTitle.setText(name.isEmpty() ? getString(R.string.home_title)
+                : getString(R.string.home_greeting, name));
         if (!preferences.hasActivePlan()) {
             planName.setText(R.string.no_active_plan);
             planSummary.setText(R.string.no_active_plan_detail);
