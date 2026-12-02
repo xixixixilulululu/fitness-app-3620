@@ -2,6 +2,7 @@ package edu.kean.fitnessapp.ui;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
@@ -36,7 +37,6 @@ import org.junit.runner.RunWith;
 
 import edu.kean.fitnessapp.MainActivity;
 import edu.kean.fitnessapp.R;
-import edu.kean.fitnessapp.data.ProfilePreferences;
 import edu.kean.fitnessapp.ui.plan.WorkoutAvatarView;
 
 @RunWith(AndroidJUnit4.class)
@@ -76,18 +76,28 @@ public class WorkoutAvatarInstrumentedTest {
 
         onView(withId(R.id.workout_avatar_edit_measurements)).perform(scrollTo(), click());
         onView(withText(R.string.profile_title)).check(matches(isDisplayed()));
-        new ProfilePreferences(context).saveDetails("Jamie", "190", "104", "", "");
-
+        onView(withId(R.id.profile_height)).perform(scrollTo(), replaceText("190"));
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("70"));
+        onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
         onView(withId(R.id.nav_my_plan)).perform(click());
         onView(withId(R.id.workout_avatar_edit_measurements))
                 .check(matches(withText(R.string.workout_avatar_edit_measurements)));
-        Bitmap measuredAvatar = renderAvatar();
+        Bitmap tallerAvatar = renderAvatar();
+
+        onView(withId(R.id.workout_avatar_edit_measurements)).perform(scrollTo(), click());
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("104"));
+        onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+        onView(withId(R.id.nav_my_plan)).perform(click());
+        Bitmap widerAvatar = renderAvatar();
         try {
-            assertTrue("Saved height and weight should change the rendered silhouette",
-                    !defaultAvatar.sameAs(measuredAvatar));
+            assertTrue("Changing saved height should change the rendered avatar",
+                    !defaultAvatar.sameAs(tallerAvatar));
+            assertTrue("Changing saved weight should change the rendered avatar",
+                    !tallerAvatar.sameAs(widerAvatar));
         } finally {
             defaultAvatar.recycle();
-            measuredAvatar.recycle();
+            tallerAvatar.recycle();
+            widerAvatar.recycle();
         }
 
         WorkoutAvatarView avatar = activity.findViewById(R.id.workout_avatar);

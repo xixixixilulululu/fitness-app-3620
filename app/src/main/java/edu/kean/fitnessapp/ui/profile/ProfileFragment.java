@@ -126,8 +126,10 @@ public class ProfileFragment extends Fragment {
         String goal = textOf(goalInput);
         String lifestyle = textOf(lifestyleInput);
 
-        if (!heightCm.isEmpty() && !isPositiveNumber(heightCm)) {
-            heightInput.setError(getString(R.string.profile_height_error));
+        if (heightCm.isEmpty() || !isPositiveNumber(heightCm)) {
+            heightInput.setError(getString(heightCm.isEmpty()
+                    ? R.string.profile_height_required : R.string.profile_height_error));
+            heightInput.requestFocus();
             return false;
         }
         if (!weightKg.isEmpty() && !isPositiveNumber(weightKg)) {

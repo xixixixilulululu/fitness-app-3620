@@ -125,7 +125,7 @@ public class MyPlanFragment extends Fragment {
         String height = profile.getHeightCm();
         String weight = profile.getWeightKg();
         avatar.setMeasurements(height, weight);
-        editMeasurements.setText(height.isEmpty() && weight.isEmpty()
+        editMeasurements.setText(height.isEmpty() || weight.isEmpty()
                 ? R.string.workout_avatar_add_measurements
                 : R.string.workout_avatar_edit_measurements);
 

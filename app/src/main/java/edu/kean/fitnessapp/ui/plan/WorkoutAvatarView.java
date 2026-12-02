@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
@@ -35,29 +36,34 @@ public final class WorkoutAvatarView extends View {
     private static final int UPPER_BODY = 1;
     private static final int CORE = 2;
     private static final int LOWER_BODY = 3;
-    private static final int FABRIC = 0;
-    private static final int HANDS_AND_FACE = 1;
-    private static final int SOLE = 2;
-    private static final int FEATURE = 3;
+    private static final int SHIRT = 0;
+    private static final int JOGGERS = 1;
+    private static final int SKIN = 2;
+    private static final int HAIR = 3;
+    private static final int FACE_DETAIL = 4;
+    private static final int LIP = 5;
+    private static final int TRIM = 6;
+    private static final int SHOE = 7;
+    private static final int SOLE = 8;
 
-    private static final float DEFAULT_ROTATION = -22f;
-    private static final float MODEL_HEIGHT = 2.71f;
-    private static final float MAX_RENDER_EDGE = 480f;
+    private static final float DEFAULT_ROTATION = -18f;
+    private static final float MODEL_HEIGHT = 2.73f;
+    private static final float MAX_RENDER_EDGE = 640f;
     private static final float CAMERA_SIN = 0.13917f;
     private static final float CAMERA_COS = 0.99027f;
 
     private final List<Part> model = new ArrayList<>();
     private final Paint stagePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint avatarPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF stageBounds = new RectF();
-    private final int[] fabricColors = new int[4];
-    private final int faceColor;
-    private final int soleColor;
-    private final int featureColor;
+    private final int[] materialColors = new int[9];
     private final int highlightColor;
     private final int stageColor;
+    private final int stageLightColor;
     private final int shadowColor;
+    private final float stageRadius;
     private final int touchSlop;
 
     private Bitmap frame;
@@ -95,17 +101,25 @@ public final class WorkoutAvatarView extends View {
         int dark = ContextCompat.getColor(context, R.color.color_primary_dark);
         int mint = ContextCompat.getColor(context, R.color.color_mint);
         int surface = ContextCompat.getColor(context, R.color.color_surface);
-        fabricColors[UPPER_BODY] = ColorUtils.blendARGB(primary, mint, 0.46f);
-        fabricColors[CORE] = ColorUtils.blendARGB(primary, mint, 0.36f);
-        fabricColors[LOWER_BODY] = ColorUtils.blendARGB(primary, mint, 0.24f);
-        faceColor = ColorUtils.blendARGB(primary, mint, 0.77f);
-        soleColor = ColorUtils.blendARGB(primary, mint, 0.63f);
-        featureColor = dark;
-        highlightColor = ColorUtils.blendARGB(
-                ContextCompat.getColor(context, R.color.color_reward),
-                ContextCompat.getColor(context, R.color.color_coral), 0.42f);
-        stageColor = ColorUtils.blendARGB(surface, mint, 0.67f);
-        shadowColor = ColorUtils.setAlphaComponent(primary, 58);
+        materialColors[SHIRT] = ColorUtils.blendARGB(primary, mint, 0.34f);
+        materialColors[JOGGERS] = ColorUtils.blendARGB(dark, 0xff566675, 0.56f);
+        materialColors[SKIN] = 0xffc98d69;
+        materialColors[HAIR] = 0xff382e2c;
+        materialColors[FACE_DETAIL] = 0xff342c2b;
+        materialColors[LIP] = 0xff9c5c52;
+        materialColors[TRIM] = ColorUtils.blendARGB(mint, surface, 0.22f);
+        materialColors[SHOE] = ColorUtils.blendARGB(primary, mint, 0.21f);
+        materialColors[SOLE] = 0xfff0f0e2;
+        highlightColor = ColorUtils.blendARGB(mint,
+                ContextCompat.getColor(context, R.color.color_reward), 0.57f);
+        stageColor = ColorUtils.blendARGB(surface, mint, 0.77f);
+        stageLightColor = ColorUtils.blendARGB(surface, mint, 0.24f);
+        shadowColor = ColorUtils.setAlphaComponent(dark, 83);
+        float density = getResources().getDisplayMetrics().density;
+        stageRadius = 16f * density;
+        trackPaint.setStyle(Paint.Style.STROKE);
+        trackPaint.setStrokeWidth(density);
+        trackPaint.setColor(ColorUtils.setAlphaComponent(primary, 23));
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         buildModel();
     }
@@ -151,9 +165,8 @@ public final class WorkoutAvatarView extends View {
         if (width <= 0 || height <= 0) return;
 
         stageBounds.set(0, 0, width, height);
-        stagePaint.setShader(new RadialGradient(width * 0.5f, height * 0.59f,
-                height * 0.62f, stageColor, ColorUtils.setAlphaComponent(stageColor, 0),
-                Shader.TileMode.CLAMP));
+        stagePaint.setShader(new LinearGradient(0f, 0f, width * 0.72f, height,
+                stageLightColor, stageColor, Shader.TileMode.CLAMP));
         shadowPaint.setShader(new RadialGradient(0f, 0f, 1f, shadowColor,
                 ColorUtils.setAlphaComponent(shadowColor, 0), Shader.TileMode.CLAMP));
 
@@ -173,10 +186,16 @@ public final class WorkoutAvatarView extends View {
         super.onDraw(canvas);
         if (frame == null) return;
 
-        canvas.drawRect(stageBounds, stagePaint);
+        canvas.drawRoundRect(stageBounds, stageRadius, stageRadius, stagePaint);
+        float center = getWidth() * 0.5f;
+        float ground = getHeight() * 0.899f;
+        float orbit = Math.min(getWidth() * 0.28f, getHeight() * 0.40f);
+        float orbitHeight = getHeight() * 0.048f;
+        canvas.drawOval(center - orbit, ground - orbitHeight, center + orbit,
+                ground + orbitHeight, trackPaint);
         int shadow = canvas.save();
-        canvas.translate(getWidth() * 0.5f, getHeight() * 0.908f);
-        canvas.scale(getWidth() * 0.24f * widthScale, getHeight() * 0.047f);
+        canvas.translate(center + getWidth() * 0.012f, ground);
+        canvas.scale(orbit * 0.89f * widthScale, orbitHeight);
         canvas.drawCircle(0f, 0f, 1f, shadowPaint);
         canvas.restoreToCount(shadow);
 
@@ -310,9 +329,11 @@ public final class WorkoutAvatarView extends View {
             float litY = CAMERA_COS * normalY - CAMERA_SIN * litZ;
             litZ = CAMERA_SIN * normalY + CAMERA_COS * litZ;
             float normalLength = (float) Math.sqrt(litX * litX + litY * litY + litZ * litZ);
-            float light = Math.max(0f, (-0.48f * litX + 0.60f * litY + 0.64f * litZ)
+            float keyLight = Math.max(0f, (-0.50f * litX + 0.62f * litY + 0.60f * litZ)
                     / normalLength);
-            vertex.brightness = 0.57f + light * 0.49f;
+            float fillLight = Math.max(0f, (0.79f * litX + 0.29f * litY - 0.54f * litZ)
+                    / normalLength);
+            vertex.brightness = 0.63f + keyLight * 0.47f + fillLight * 0.16f;
         }
     }
 
@@ -334,18 +355,10 @@ public final class WorkoutAvatarView extends View {
     }
 
     private int colorFor(int material, int region) {
-        int color;
-        if (material == HANDS_AND_FACE) {
-            color = faceColor;
-        } else if (material == SOLE) {
-            color = soleColor;
-        } else if (material == FEATURE) {
-            color = featureColor;
-        } else {
-            color = fabricColors[region];
-        }
+        int color = materialColors[material];
         if (region != NO_FOCUS && region == selectedRegion) {
-            return ColorUtils.blendARGB(color, highlightColor, material == FABRIC ? 0.91f : 0.72f);
+            float amount = material == SKIN || material == TRIM || material == SOLE ? 0.22f : 0.80f;
+            return ColorUtils.blendARGB(color, highlightColor, amount);
         }
         return color;
     }
@@ -398,51 +411,75 @@ public final class WorkoutAvatarView extends View {
 
     private void buildModel() {
         // Rings are (center x, height, center z, horizontal radius, depth radius).
-        float[][] torso = {
+        float[][] hips = {
                 {0f, 1.13f, 0.01f, 0.03f, 0.04f},
                 {0f, 1.18f, 0.00f, 0.24f, 0.18f},
                 {0f, 1.27f, 0.00f, 0.34f, 0.235f},
-                {0f, 1.40f, 0.015f, 0.33f, 0.232f},
+                {0f, 1.40f, 0.015f, 0.32f, 0.223f},
+                {0f, 1.42f, 0.015f, 0.24f, 0.18f},
+        };
+        addPart(hips, 36, 1f, JOGGERS, LOWER_BODY);
+        float[][] shirt = {
+                {0f, 1.34f, 0.008f, 0.312f, 0.219f},
+                {0f, 1.36f, 0.008f, 0.340f, 0.238f},
+                {0f, 1.42f, 0.015f, 0.327f, 0.231f},
                 {0f, 1.55f, 0.015f, 0.305f, 0.213f},
                 {0f, 1.69f, 0.01f, 0.33f, 0.219f},
                 {0f, 1.80f, 0.01f, 0.375f, 0.248f},
                 {0f, 1.94f, 0f, 0.403f, 0.249f},
                 {0f, 2.07f, 0f, 0.383f, 0.215f},
-                {0f, 2.145f, 0f, 0.28f, 0.164f},
-                {0f, 2.185f, 0f, 0.102f, 0.094f},
-                {0f, 2.19f, 0f, 0.002f, 0.002f},
+                {0f, 2.135f, 0f, 0.271f, 0.157f},
+                {0f, 2.170f, 0.005f, 0.124f, 0.113f},
+                {0f, 2.178f, 0.005f, 0.107f, 0.098f},
         };
-        model.add(new Part(torso, 28, 1f, FABRIC, new int[]{
-                LOWER_BODY, LOWER_BODY, CORE, CORE, CORE, UPPER_BODY,
+        model.add(new Part(shirt, 36, 1f, SHIRT, new int[]{
+                CORE, CORE, CORE, CORE, UPPER_BODY,
                 UPPER_BODY, UPPER_BODY, UPPER_BODY, UPPER_BODY, UPPER_BODY
         }));
 
-        addEllipsoid(0f, 2.17f, 0f, 0.122f, 0.15f, 0.12f, 0.18f,
-                HANDS_AND_FACE, NO_FOCUS);
-        addEllipsoid(0f, 2.43f, 0.016f, 0.237f, 0.274f, 0.214f, 0.18f,
-                HANDS_AND_FACE, NO_FOCUS);
+        addPart(new float[][]{
+                {0f, 2.153f, 0.005f, 0.136f, 0.118f},
+                {0f, 2.166f, 0.005f, 0.136f, 0.120f},
+                {0f, 2.179f, 0.005f, 0.121f, 0.103f}
+        }, 32, 1f, TRIM, UPPER_BODY);
+        addEllipsoid(0.147f, 1.978f, 0.220f, 0.037f, 0.010f, 0.012f,
+                1f, TRIM, UPPER_BODY);
+        addEllipsoid(0f, 2.168f, 0.005f, 0.111f, 0.133f, 0.100f,
+                0.29f, SKIN, NO_FOCUS);
+        addHead();
 
         for (int side : new int[]{-1, 1}) {
             float s = side;
-            addEllipsoid(s * 0.082f, 2.46f, 0.219f, 0.021f, 0.027f, 0.013f,
-                    0.18f, FEATURE, NO_FOCUS);
-
             float[][] arm = {
-                    {s * 0.584f, 1.331f, 0.035f, 0.053f, 0.06f},
-                    {s * 0.569f, 1.425f, 0.03f, 0.058f, 0.07f},
-                    {s * 0.533f, 1.572f, 0.003f, 0.078f, 0.092f},
-                    {s * 0.491f, 1.704f, 0f, 0.084f, 0.093f},
-                    {s * 0.443f, 1.836f, 0f, 0.121f, 0.117f},
+                    {s * 0.556f, 1.326f, 0.049f, 0.052f, 0.06f},
+                    {s * 0.552f, 1.421f, 0.041f, 0.060f, 0.068f},
+                    {s * 0.534f, 1.56f, 0.017f, 0.076f, 0.084f},
+                    {s * 0.518f, 1.648f, 0.007f, 0.080f, 0.085f},
+                    {s * 0.494f, 1.744f, 0f, 0.089f, 0.094f},
+            };
+            addPart(arm, 28, 0.96f, SKIN, UPPER_BODY);
+            float[][] sleeve = {
+                    {s * 0.500f, 1.715f, 0.002f, 0.096f, 0.103f},
+                    {s * 0.492f, 1.747f, 0f, 0.101f, 0.107f},
+                    {s * 0.459f, 1.836f, 0f, 0.121f, 0.122f},
                     {s * 0.389f, 1.952f, 0f, 0.133f, 0.138f},
                     {s * 0.368f, 2.043f, 0f, 0.095f, 0.104f},
                     {s * 0.349f, 2.077f, 0f, 0.006f, 0.006f},
             };
-            addPart(arm, 20, 0.96f, FABRIC, UPPER_BODY);
-            addEllipsoid(s * 0.594f, 1.314f, 0.042f, 0.069f, 0.098f, 0.071f,
-                    0.96f, HANDS_AND_FACE, UPPER_BODY);
+            addPart(sleeve, 28, 0.96f, SHIRT, UPPER_BODY);
+            addPart(new float[][]{
+                    {s * 0.500f, 1.712f, 0.002f, 0.091f, 0.098f},
+                    {s * 0.499f, 1.719f, 0.002f, 0.098f, 0.105f},
+                    {s * 0.495f, 1.731f, 0.001f, 0.101f, 0.107f}
+            }, 28, 0.96f, TRIM, UPPER_BODY);
+            addEllipsoid(s * 0.556f, 1.306f, 0.051f, 0.062f, 0.085f, 0.063f,
+                    0.96f, SKIN, UPPER_BODY);
+            addEllipsoid(s * 0.511f, 1.319f, 0.079f, 0.028f, 0.049f, 0.031f,
+                    0.96f, SKIN, UPPER_BODY);
 
             float[][] leg = {
-                    {s * 0.249f, 0.123f, 0.003f, 0.075f, 0.083f},
+                    {s * 0.249f, 0.151f, 0.003f, 0.073f, 0.083f},
+                    {s * 0.248f, 0.204f, 0.003f, 0.081f, 0.088f},
                     {s * 0.243f, 0.265f, 0f, 0.084f, 0.090f},
                     {s * 0.231f, 0.435f, -0.014f, 0.101f, 0.109f},
                     {s * 0.214f, 0.606f, 0.008f, 0.097f, 0.111f},
@@ -452,12 +489,63 @@ public final class WorkoutAvatarView extends View {
                     {s * 0.137f, 1.257f, 0.003f, 0.145f, 0.162f},
                     {s * 0.130f, 1.30f, 0f, 0.025f, 0.025f},
             };
-            addPart(leg, 22, 1f, FABRIC, LOWER_BODY);
-            addEllipsoid(s * 0.255f, 0.119f, 0.074f, 0.115f, 0.108f, 0.178f,
-                    1f, FABRIC, LOWER_BODY);
-            addEllipsoid(s * 0.257f, 0.055f, 0.074f, 0.122f, 0.048f, 0.186f,
-                    1f, SOLE, LOWER_BODY);
+            addPart(leg, 32, 1f, JOGGERS, LOWER_BODY);
+            addShoe(s);
         }
+    }
+
+    private void addHead() {
+        addPart(new float[][]{
+                {0f, 2.191f, 0.047f, 0.044f, 0.044f},
+                {0f, 2.214f, 0.045f, 0.098f, 0.093f},
+                {0f, 2.256f, 0.041f, 0.142f, 0.128f},
+                {0f, 2.322f, 0.035f, 0.184f, 0.161f},
+                {0f, 2.404f, 0.027f, 0.205f, 0.180f},
+                {0f, 2.487f, 0.020f, 0.202f, 0.179f},
+                {0f, 2.561f, 0.015f, 0.177f, 0.157f},
+                {0f, 2.613f, 0.007f, 0.128f, 0.117f},
+                {0f, 2.645f, 0.003f, 0.003f, 0.003f},
+        }, 40, 0.24f, SKIN, NO_FOCUS);
+        addEllipsoid(0f, 2.473f, -0.089f, 0.209f, 0.188f, 0.14f,
+                0.24f, HAIR, NO_FOCUS);
+        addEllipsoid(-0.035f, 2.585f, 0.009f, 0.209f, 0.139f, 0.194f,
+                0.24f, HAIR, NO_FOCUS);
+        addEllipsoid(0.101f, 2.562f, 0.036f, 0.119f, 0.095f, 0.144f,
+                0.24f, HAIR, NO_FOCUS);
+        for (int side : new int[]{-1, 1}) {
+            float s = side;
+            addEllipsoid(s * 0.200f, 2.378f, 0.023f, 0.034f, 0.053f, 0.038f,
+                    0.24f, SKIN, NO_FOCUS);
+            addEllipsoid(s * 0.075f, 2.441f, 0.189f, 0.016f, 0.020f, 0.010f,
+                    0.24f, FACE_DETAIL, NO_FOCUS);
+            addEllipsoid(s * 0.078f, 2.480f, 0.185f, 0.027f, 0.007f, 0.009f,
+                    0.24f, HAIR, NO_FOCUS);
+        }
+        addEllipsoid(0f, 2.393f, 0.207f, 0.026f, 0.030f, 0.031f,
+                0.24f, SKIN, NO_FOCUS);
+        addEllipsoid(0f, 2.336f, 0.200f, 0.031f, 0.007f, 0.009f,
+                0.24f, LIP, NO_FOCUS);
+    }
+
+    private void addShoe(float side) {
+        float x = side * 0.251f;
+        addPart(new float[][]{
+                {x, 0.018f, 0.073f, 0.085f, 0.142f},
+                {x, 0.028f, 0.074f, 0.117f, 0.180f},
+                {x, 0.056f, 0.074f, 0.122f, 0.184f},
+                {x, 0.078f, 0.074f, 0.111f, 0.172f},
+        }, 32, 1f, SOLE, LOWER_BODY);
+        addPart(new float[][]{
+                {x, 0.068f, 0.074f, 0.111f, 0.170f},
+                {x, 0.102f, 0.067f, 0.109f, 0.166f},
+                {x, 0.132f, 0.037f, 0.093f, 0.136f},
+                {x, 0.169f, 0.012f, 0.078f, 0.101f},
+                {x, 0.198f, 0.008f, 0.071f, 0.083f},
+        }, 32, 1f, SHOE, LOWER_BODY);
+        addEllipsoid(x, 0.141f, 0.143f, 0.054f, 0.008f, 0.021f,
+                1f, TRIM, LOWER_BODY);
+        addEllipsoid(x, 0.162f, 0.116f, 0.046f, 0.007f, 0.021f,
+                1f, TRIM, LOWER_BODY);
     }
 
     private void addEllipsoid(float x, float y, float z, float rx, float ry, float rz,

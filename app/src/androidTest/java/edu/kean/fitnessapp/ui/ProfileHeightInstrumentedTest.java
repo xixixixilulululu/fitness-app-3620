@@ -62,15 +62,22 @@ public class ProfileHeightInstrumentedTest {
     }
 
     @Test
-    public void optionalHeightPersistsWithoutChangingWeightHistory() {
+    public void heightIsRequiredAndPersistsWithoutChangingWeightHistory() {
         onView(withId(R.id.nav_profile)).perform(click());
         onView(withId(R.id.profile_height)).check(matches(withText("")));
         onView(withId(R.id.profile_weight)).check(matches(withText("70")));
 
+        ProfilePreferences saved = new ProfilePreferences(context);
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("71"));
+        onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+        onView(withId(R.id.profile_height))
+                .check(matches(hasErrorText(context.getString(R.string.profile_height_required))));
+        assertEquals("70", saved.getWeightKg());
+
         onView(withId(R.id.profile_height)).perform(scrollTo(), replaceText("172.5"));
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("70"));
         onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
 
-        ProfilePreferences saved = new ProfilePreferences(context);
         assertEquals("Jamie", saved.getName());
         assertEquals("172.5", saved.getHeightCm());
         assertEquals("70", saved.getWeightKg());
@@ -91,8 +98,10 @@ public class ProfileHeightInstrumentedTest {
         assertEquals("172.5", saved.getHeightCm());
 
         onView(withId(R.id.profile_height)).perform(scrollTo(), replaceText(""));
-        onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
-        assertEquals("", saved.getHeightCm());
+        onView(withId(R.id.profile_log_weight_button)).perform(scrollTo(), click());
+        onView(withId(R.id.profile_height))
+                .check(matches(hasErrorText(context.getString(R.string.profile_height_required))));
+        assertEquals("172.5", saved.getHeightCm());
         assertEquals(1, saved.getWeightHistory().size());
     }
 }

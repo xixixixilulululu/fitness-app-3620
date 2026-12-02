@@ -26,7 +26,6 @@
     <string name="trainer_summary_format">%1$s • %2$s</string>
 
     <string name="my_plan_title">My Plan</string>
-    <string name="my_plan_subtitle">Create a routine that fits your real schedule and space.</string>
     <string name="current_plan">Current plan</string>
     <string name="build_your_plan">Build your plan</string>
     <string name="featured_trainer_plans">Featured trainer plans</string>
@@ -191,8 +190,9 @@
     <string name="profile_subtitle">Keep your details and progress photos in one place.</string>
     <string name="profile_details">Personal details</string>
     <string name="profile_name_label">Name</string>
-    <string name="profile_height_label">Height (optional)</string>
+    <string name="profile_height_label">Height</string>
     <string name="profile_height_unit">cm</string>
+    <string name="profile_height_required">Enter your height in cm.</string>
     <string name="profile_height_error">Enter a height greater than 0 cm.</string>
     <string name="profile_weight_label">Weight</string>
     <string name="profile_weight_unit">kg</string>
