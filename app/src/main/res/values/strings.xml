@@ -194,8 +194,19 @@
     <string name="profile_name_label">Name</string>
     <string name="profile_weight_label">Weight</string>
     <string name="profile_weight_unit">kg</string>
+    <string name="profile_height_label">Height</string>
+    <string name="profile_height_unit">cm</string>
+    <string name="profile_height_error">Enter a height between 50 and 250 cm.</string>
     <string name="profile_goal_label">Fitness goal</string>
     <string name="profile_lifestyle_label">Lifestyle</string>
+    <string name="profile_lifestyle_help">Select your usual activity level.</string>
+    <string-array name="profile_lifestyle_options">
+        <item>Sedentary</item>
+        <item>Lightly Active</item>
+        <item>Moderately Active</item>
+        <item>Very Active</item>
+        <item>Extremely Active</item>
+    </string-array>
     <string name="profile_save">Save profile</string>
     <string name="profile_saved">Profile saved on this device.</string>
     <string name="profile_weight_error">Enter a valid weight in kg.</string>
@@ -210,6 +221,10 @@
     <string name="profile_photo_load_error">The selected photo could not be opened.</string>
     <!-- Profile upgrades: weight diary and connecting profile to existing screens. -->
     <string name="home_greeting">Hi, %1$s!</string>
+    <string name="home_profile_title">Your fitness profile</string>
+    <string name="home_profile_empty">Add your height and activity level to your Profile.</string>
+    <string name="home_profile_height">Height: %1$s cm</string>
+    <string name="home_open_profile">Edit Profile</string>
     <string name="profile_current_plan_title">Your active workout plan</string>
     <string name="profile_weight_history_title">Weight history</string>
     <string name="profile_weight_help">Enter your weight above and tap Log weight. Each entry includes the date and time.</string>

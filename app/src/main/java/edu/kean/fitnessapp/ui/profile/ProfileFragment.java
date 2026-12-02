@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,6 +20,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,8 +40,9 @@ public class ProfileFragment extends Fragment {
     private ProfilePreferences preferences;
     private TextInputEditText nameInput;
     private TextInputEditText weightInput;
+    private TextInputEditText heightInput;
     private TextInputEditText goalInput;
-    private TextInputEditText lifestyleInput;
+    private MaterialAutoCompleteTextView lifestyleInput;
     private ImageView beforeImage;
     private ImageView afterImage;
     private TextView weightHistoryText;
@@ -70,6 +73,7 @@ public class ProfileFragment extends Fragment {
         preferences = new ProfilePreferences(requireContext());
         nameInput = view.findViewById(R.id.profile_name);
         weightInput = view.findViewById(R.id.profile_weight);
+        heightInput = view.findViewById(R.id.profile_height);
         goalInput = view.findViewById(R.id.profile_goal);
         lifestyleInput = view.findViewById(R.id.profile_lifestyle);
         beforeImage = view.findViewById(R.id.profile_before_image);
@@ -82,8 +86,15 @@ public class ProfileFragment extends Fragment {
 
         nameInput.setText(preferences.getName());
         weightInput.setText(preferences.getWeightKg());
+        heightInput.setText(preferences.getHeightCm());
         goalInput.setText(preferences.getGoal());
-        lifestyleInput.setText(preferences.getLifestyle());
+        String[] lifestyleOptions = getResources().getStringArray(R.array.profile_lifestyle_options);
+        ArrayAdapter<String> lifestyleAdapter = new ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_list_item_1, lifestyleOptions);
+        lifestyleInput.setAdapter(lifestyleAdapter);
+        // Keep a previously saved value, including a custom value from the older text box.
+        lifestyleInput.setText(preferences.getLifestyle(), false);
+        lifestyleInput.setOnClickListener(v -> lifestyleInput.showDropDown());
 
         view.findViewById(R.id.profile_save_button).setOnClickListener(v -> saveDetails(true));
         view.findViewById(R.id.profile_log_weight_button).setOnClickListener(v -> logWeight());
@@ -112,13 +123,14 @@ public class ProfileFragment extends Fragment {
         }
     }
 
-    private String textOf(TextInputEditText field) {
+    private String textOf(android.widget.TextView field) {
         return field.getText() == null ? "" : field.getText().toString().trim();
     }
 
     private boolean saveDetails(boolean showToast) {
         String name = textOf(nameInput);
         String weightKg = textOf(weightInput);
+        String heightCm = textOf(heightInput);
         String goal = textOf(goalInput);
         String lifestyle = textOf(lifestyleInput);
 
@@ -134,7 +146,21 @@ public class ProfileFragment extends Fragment {
                 return false;
             }
         }
-        preferences.saveDetails(name, weightKg, goal, lifestyle);
+        if (!heightCm.isEmpty()) {
+            try {
+                double height = Double.parseDouble(heightCm);
+                if (Double.isNaN(height) || Double.isInfinite(height)
+                        || height < 50 || height > 250) {
+                    heightInput.setError(getString(R.string.profile_height_error));
+                    return false;
+                }
+            } catch (NumberFormatException e) {
+                heightInput.setError(getString(R.string.profile_height_error));
+                return false;
+            }
+        }
+        // A legacy custom value is retained on load, but new choices come from the dropdown.
+        preferences.saveDetails(name, weightKg, heightCm, goal, lifestyle);
         if (showToast) {
             Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
         }

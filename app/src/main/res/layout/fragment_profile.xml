@@ -79,6 +79,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
+                    android:hint="@string/profile_height_label"
+                    app:suffixText="@string/profile_height_unit">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/profile_height"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
                     android:hint="@string/profile_goal_label">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/profile_goal"
@@ -89,17 +104,18 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:hint="@string/profile_lifestyle_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    android:hint="@string/profile_lifestyle_label"
+                    app:helperText="@string/profile_lifestyle_help">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/profile_lifestyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textCapSentences"
-                        android:maxLines="2" />
+                        android:inputType="none"
+                        android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton

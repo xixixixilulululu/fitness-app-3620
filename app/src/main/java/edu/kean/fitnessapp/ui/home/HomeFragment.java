@@ -30,6 +30,7 @@ import edu.kean.fitnessapp.model.WorkoutPlan;
 public class HomeFragment extends Fragment {
     private AppPreferences preferences;
     private TextView homeTitle;
+    private TextView homeProfileSummary;
     private TextView planName;
     private TextView planSummary;
     private TextView workoutName;
@@ -52,6 +53,7 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         preferences = new AppPreferences(requireContext());
         homeTitle = view.findViewById(R.id.home_title_text);
+        homeProfileSummary = view.findViewById(R.id.home_profile_summary);
         planName = view.findViewById(R.id.home_plan_name);
         planSummary = view.findViewById(R.id.home_plan_summary);
         workoutName = view.findViewById(R.id.home_workout_name);
@@ -62,6 +64,12 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.home_open_plan_button).setOnClickListener(v -> {
             if (requireActivity() instanceof MainActivity) {
                 ((MainActivity) requireActivity()).selectNavigationItem(R.id.nav_my_plan);
+            }
+        });
+
+        view.findViewById(R.id.home_open_profile_button).setOnClickListener(v -> {
+            if (requireActivity() instanceof MainActivity) {
+                ((MainActivity) requireActivity()).selectNavigationItem(R.id.nav_profile);
             }
         });
 
@@ -85,9 +93,23 @@ public class HomeFragment extends Fragment {
     }
 
     private void refresh() {
-        String name = new ProfilePreferences(requireContext()).getName();
+        ProfilePreferences profile = new ProfilePreferences(requireContext());
+        String name = profile.getName();
         homeTitle.setText(name.isEmpty() ? getString(R.string.home_title)
                 : getString(R.string.home_greeting, name));
+
+        String height = profile.getHeightCm();
+        String lifestyle = profile.getLifestyle();
+        StringBuilder summary = new StringBuilder();
+        if (!height.isEmpty()) {
+            summary.append(getString(R.string.home_profile_height, height));
+        }
+        if (!lifestyle.isEmpty()) {
+            if (summary.length() > 0) summary.append("  •  ");
+            summary.append(lifestyle);
+        }
+        homeProfileSummary.setText(summary.length() == 0
+                ? getString(R.string.home_profile_empty) : summary.toString());
         if (!preferences.hasActivePlan()) {
             planName.setText(R.string.no_active_plan);
             planSummary.setText(R.string.no_active_plan_detail);
