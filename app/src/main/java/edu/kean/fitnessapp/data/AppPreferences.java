@@ -3,15 +3,21 @@ package edu.kean.fitnessapp.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.annotation.Nullable;
+
 import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.TrainerPlan;
+import edu.kean.fitnessapp.model.TrainerVideo;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -42,6 +48,11 @@ public final class AppPreferences {
     private static final String KEY_POINTS = "reward_points";
     private static final String KEY_STREAK = "streak_days";
     private static final String KEY_LAST_COMPLETED = "last_completed_date";
+    private static final String KEY_TRAINER_VIDEOS_PREFIX = "trainer_videos_on_";
+    private static final String KEY_IMPORTED_VIDEO_IDS = "imported_trainer_video_ids";
+    private static final String KEY_IMPORTED_VIDEO_TITLE_PREFIX = "imported_trainer_video_title_";
+    private static final String KEY_IMPORTED_VIDEO_CREATOR_PREFIX = "imported_trainer_video_creator_";
+    private static final Object TRAINER_VIDEOS_LOCK = new Object();
 
     private final SharedPreferences preferences;
 
@@ -129,6 +140,128 @@ public final class AppPreferences {
     public Set<String> getEquipment() {
         Set<String> values = preferences.getStringSet(KEY_EQUIPMENT, null);
         return values == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(values);
+    }
+
+    public boolean addTrainerVideoForToday(String videoId) {
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            if (savedTrainerVideoById(videoId) == null) {
+                return false;
+            }
+            return scheduleTrainerVideo(preferences.edit(), videoId);
+        }
+    }
+
+    public boolean importTrainerVideoForToday(TrainerVideo video) {
+        TrainerVideo canonical = TrainerVideoRepository.parseYouTubeLink(video.getUrl());
+        if (canonical == null || !canonical.getId().equals(video.getId())) {
+            return false;
+        }
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            String id = canonical.getId();
+            SharedPreferences.Editor editor = preferences.edit();
+            if (TrainerVideoRepository.findById(id) == null) {
+                Set<String> importedIds = new LinkedHashSet<>(importedTrainerVideoIds());
+                if (importedIds.add(id)) {
+                    editor.putStringSet(KEY_IMPORTED_VIDEO_IDS, importedIds);
+                }
+                saveImportedVideoDetails(editor, canonical, video);
+            }
+            return scheduleTrainerVideo(editor, id);
+        }
+    }
+
+    public void updateImportedTrainerVideo(TrainerVideo video) {
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            if (!importedTrainerVideoIds().contains(video.getId())) {
+                return;
+            }
+            TrainerVideo canonical = TrainerVideoRepository.videoForId(video.getId());
+            if (canonical != null) {
+                SharedPreferences.Editor editor = preferences.edit();
+                saveImportedVideoDetails(editor, canonical, video);
+                editor.apply();
+            }
+        }
+    }
+
+    private void saveImportedVideoDetails(SharedPreferences.Editor editor,
+                                          TrainerVideo canonical, TrainerVideo video) {
+        TrainerVideo details = canonical.withMetadata(video.getTitle(), video.getCreator());
+        if (!TrainerVideoRepository.IMPORTED_VIDEO_TITLE.equals(details.getTitle())) {
+            editor.putString(KEY_IMPORTED_VIDEO_TITLE_PREFIX + details.getId(), details.getTitle());
+        }
+        if (!details.getCreator().isEmpty()) {
+            editor.putString(KEY_IMPORTED_VIDEO_CREATOR_PREFIX + details.getId(), details.getCreator());
+        }
+    }
+
+    private boolean scheduleTrainerVideo(SharedPreferences.Editor editor, String videoId) {
+        String key = scheduledTrainerVideosKey(Calendar.getInstance());
+        Set<String> updated = new LinkedHashSet<>(
+                preferences.getStringSet(key, Collections.emptySet()));
+        boolean added = updated.add(videoId);
+        if (added) {
+            editor.putStringSet(key, updated);
+        }
+        editor.apply();
+        return added;
+    }
+
+    public List<TrainerVideo> getImportedTrainerVideos() {
+        return savedTrainerVideos(importedTrainerVideoIds());
+    }
+
+    public List<TrainerVideo> getTrainerVideosForDate(Calendar date) {
+        Set<String> selected = preferences.getStringSet(
+                scheduledTrainerVideosKey(date), Collections.emptySet());
+        return savedTrainerVideos(selected);
+    }
+
+    private List<TrainerVideo> savedTrainerVideos(Set<String> ids) {
+        List<String> orderedIds = new ArrayList<>(ids);
+        Collections.sort(orderedIds);
+        List<TrainerVideo> videos = new ArrayList<>();
+        for (String id : orderedIds) {
+            TrainerVideo video = savedTrainerVideoById(id);
+            if (video != null) {
+                videos.add(video);
+            }
+        }
+        return videos;
+    }
+
+    private Set<String> importedTrainerVideoIds() {
+        return preferences.getStringSet(KEY_IMPORTED_VIDEO_IDS, Collections.emptySet());
+    }
+
+    @Nullable
+    private TrainerVideo savedTrainerVideoById(String id) {
+        TrainerVideo curated = TrainerVideoRepository.findById(id);
+        if (curated != null) {
+            return curated;
+        }
+        if (!importedTrainerVideoIds().contains(id)) {
+            return null;
+        }
+        TrainerVideo base = TrainerVideoRepository.videoForId(id);
+        return base == null ? null : base.withMetadata(
+                preferences.getString(KEY_IMPORTED_VIDEO_TITLE_PREFIX + id, null),
+                preferences.getString(KEY_IMPORTED_VIDEO_CREATOR_PREFIX + id, null));
+    }
+
+    public boolean hasScheduledTrainerVideos() {
+        for (String key : preferences.getAll().keySet()) {
+            if (key.startsWith(KEY_TRAINER_VIDEOS_PREFIX)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String scheduledTrainerVideosKey(Calendar date) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        format.setTimeZone(date.getTimeZone());
+        return KEY_TRAINER_VIDEOS_PREFIX + format.format(date.getTime());
     }
 
     public void saveSelectedMusic(String id, String title) {

@@ -2,6 +2,7 @@ package edu.kean.fitnessapp.data;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -14,12 +15,15 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.List;
 
 import edu.kean.fitnessapp.logic.RecommendationEngine;
 import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.TrainerPlan;
+import edu.kean.fitnessapp.model.TrainerVideo;
 
 @RunWith(AndroidJUnit4.class)
 public class AppPreferencesInstrumentedTest {
@@ -89,6 +93,30 @@ public class AppPreferencesInstrumentedTest {
 
         assertEquals("energy", preferences.getSelectedMusicId());
         assertEquals("Energy", preferences.getSelectedMusicTitle());
+    }
+
+    @Test
+    public void videoImportAddsAnExtraWorkoutForTodayWithoutChangingTheSavedPlan() {
+        TrainerPlan plan = TrainerRepository.getPlans().get(1);
+        preferences.saveTrainerPlan(plan);
+        assertTrue(preferences.completeWorkout());
+        TrainerVideo imported = TrainerVideoRepository.parseYouTubeLink("https://youtu.be/xOqGI7EDe6U");
+        assertNotNull(imported);
+        assertTrue(preferences.importTrainerVideoForToday(imported));
+        assertFalse(preferences.importTrainerVideoForToday(
+                imported.withMetadata("Full Body Stretch", "Pamela Reif")));
+        assertTrue(preferences.hasScheduledTrainerVideos());
+
+        AppPreferences reloaded = new AppPreferences(context);
+        Calendar today = Calendar.getInstance();
+        List<TrainerVideo> todayVideos = reloaded.getTrainerVideosForDate(today);
+        assertEquals(1, todayVideos.size());
+        assertEquals("Full Body Stretch", todayVideos.get(0).getTitle());
+        assertEquals("Pamela Reif", todayVideos.get(0).getCreator());
+        assertEquals(plan.getId(), reloaded.getActivePlanId());
+        assertEquals(1, reloaded.getCurrentWorkoutIndex());
+        today.add(Calendar.DAY_OF_YEAR, 1);
+        assertTrue(reloaded.getTrainerVideosForDate(today).isEmpty());
     }
 
     private void clearPreferences() {

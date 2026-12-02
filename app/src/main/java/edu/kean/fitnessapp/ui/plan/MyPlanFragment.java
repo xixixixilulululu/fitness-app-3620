@@ -24,6 +24,7 @@ import edu.kean.fitnessapp.model.PlanSelection;
 public class MyPlanFragment extends Fragment {
     private static final String STATE_AVATAR_FOCUS = "avatar_focus";
     private static final String STATE_AVATAR_ROTATION = "avatar_rotation";
+    private static final String STATE_CALENDAR_DATE = "calendar_date";
 
     private AppPreferences preferences;
     private ProfilePreferences profile;
@@ -33,6 +34,7 @@ public class MyPlanFragment extends Fragment {
     private WorkoutAvatarView avatar;
     private ChipGroup avatarFocus;
     private TextView editMeasurements;
+    private MyPlanCalendarView calendar;
 
     @Nullable
     @Override
@@ -55,11 +57,15 @@ public class MyPlanFragment extends Fragment {
         avatar = view.findViewById(R.id.workout_avatar);
         avatarFocus = view.findViewById(R.id.workout_avatar_focus);
         editMeasurements = view.findViewById(R.id.workout_avatar_edit_measurements);
+        calendar = view.findViewById(R.id.my_plan_calendar);
 
         avatar.setOnFocusSelectedListener(this::selectAvatarFocus);
         avatarFocus.setOnCheckedStateChangeListener((group, checkedIds) ->
                 avatar.setSelectedFocus(getAvatarFocus()));
         if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(STATE_CALENDAR_DATE)) {
+                calendar.restoreDate(savedInstanceState.getLong(STATE_CALENDAR_DATE));
+            }
             avatarFocus.check(savedInstanceState.getInt(STATE_AVATAR_FOCUS, View.NO_ID));
             if (savedInstanceState.containsKey(STATE_AVATAR_ROTATION)) {
                 avatar.setRotationDegrees(savedInstanceState.getFloat(STATE_AVATAR_ROTATION));
@@ -99,6 +105,7 @@ public class MyPlanFragment extends Fragment {
         if (getView() != null) {
             outState.putInt(STATE_AVATAR_FOCUS, avatarFocus.getCheckedChipId());
             outState.putFloat(STATE_AVATAR_ROTATION, avatar.getRotationDegrees());
+            outState.putLong(STATE_CALENDAR_DATE, calendar.selectedDateMillis());
         }
     }
 
@@ -142,10 +149,14 @@ public class MyPlanFragment extends Fragment {
                 summary = getString(R.string.trainer_summary_format, preferences.getTrainerName(), summary);
             }
             planSummary.setText(summary);
+        } else if (preferences.hasScheduledTrainerVideos()) {
+            planName.setText(R.string.my_plan_calendar_videos_only_title);
+            planSummary.setText(R.string.my_plan_calendar_videos_only_summary);
         } else {
             planName.setText(R.string.no_active_plan);
             planSummary.setText(R.string.no_active_plan_detail);
         }
+        calendar.refresh();
 
         String musicTitle = preferences.getSelectedMusicTitle();
         if (musicTitle.isEmpty()) {

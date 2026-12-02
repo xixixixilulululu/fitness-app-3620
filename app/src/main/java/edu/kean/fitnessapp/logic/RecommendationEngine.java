@@ -6,8 +6,8 @@ import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.WorkoutPlan;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.text.DateFormatSymbols;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -247,36 +247,17 @@ public final class RecommendationEngine {
     }
 
     private List<String> buildSchedule(PlanSelection selection, WorkoutPlan plan) {
-        List<String> trainingDays = trainingDays(selection.getDaysPerWeek());
+        String[] weekdays = DateFormatSymbols.getInstance(Locale.US).getWeekdays();
         List<String> schedule = new ArrayList<>();
-        int workoutIndex = 0;
-        for (String day : Arrays.asList("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")) {
-            if (trainingDays.contains(day)) {
-                String workout = plan.getWorkoutSequence().get(workoutIndex % plan.getWorkoutSequence().size());
-                schedule.add(day + " — " + workout + " (" + selection.getSessionMinutes() + " min)");
-                workoutIndex++;
-            } else {
-                schedule.add(day + " — Rest / light mobility");
-            }
+        for (int offset = 0; offset < 7; offset++) {
+            int weekday = (Calendar.MONDAY - 1 + offset) % 7 + 1;
+            String workout = WeeklyTrainingSchedule.workoutForDay(
+                    selection.getDaysPerWeek(), plan.getWorkoutSequence(), weekday);
+            String description = workout == null ? "Rest / light mobility"
+                    : workout + " (" + selection.getSessionMinutes() + " min)";
+            schedule.add(weekdays[weekday] + " — " + description);
         }
         return schedule;
-    }
-
-    private List<String> trainingDays(int daysPerWeek) {
-        switch (daysPerWeek) {
-            case 2:
-                return Arrays.asList("Monday", "Thursday");
-            case 3:
-                return Arrays.asList("Monday", "Wednesday", "Friday");
-            case 4:
-                return Arrays.asList("Monday", "Tuesday", "Thursday", "Saturday");
-            case 5:
-                return Arrays.asList("Monday", "Tuesday", "Wednesday", "Friday", "Saturday");
-            case 6:
-                return Arrays.asList("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday");
-            default:
-                return Collections.emptyList();
-        }
     }
 
     private String goalLabel(String value) {

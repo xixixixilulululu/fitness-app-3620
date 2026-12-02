@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_plan_calendar_previous_week">Previous week</string>
+    <string name="my_plan_calendar_next_week">Next week</string>
+    <string name="my_plan_calendar_this_week">This week</string>
+    <string name="my_plan_calendar_other_week">Week of %1$s</string>
+    <string name="my_plan_calendar_week_range">%1$s – %2$s</string>
+    <string name="my_plan_calendar_today">Today • %1$s</string>
+    <string name="my_plan_calendar_today_accessibility">Today, %1$s</string>
+    <string name="my_plan_calendar_rest_day">Rest day</string>
+    <string name="my_plan_calendar_no_workout">No workout scheduled</string>
+    <string name="my_plan_calendar_duration">%1$d min</string>
+    <string name="my_plan_calendar_video_detail">%1$s • %2$d min</string>
+    <string name="my_plan_calendar_videos_only_title">Video workouts</string>
+    <string name="my_plan_calendar_videos_only_summary">Your follow-along workouts by date.</string>
+</resources>

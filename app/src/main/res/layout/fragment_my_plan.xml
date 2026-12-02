@@ -10,15 +10,31 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="@dimen/space_page"
-            android:paddingTop="@dimen/space_page"
+        android:paddingTop="@dimen/space_page"
         android:paddingEnd="@dimen/space_page"
         android:paddingBottom="@dimen/space_xl">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/my_plan_title"
-            android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+        <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            app:christmasDecoration="pennants" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/my_plan_title"
+                android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+
+            <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+                android:layout_width="48dp"
+                android:layout_height="30dp"
+                android:layout_gravity="end|center_vertical"
+                app:christmasDecoration="titleStar" />
+        </FrameLayout>
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Fitness.Card"
@@ -45,12 +61,22 @@
                     android:text="@string/workout_avatar_instruction"
                     android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
-                <edu.kean.fitnessapp.ui.plan.WorkoutAvatarView
-                    android:id="@+id/workout_avatar"
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/workout_avatar_height"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:importantForAccessibility="no" />
+                    android:layout_marginTop="@dimen/space_md">
+
+                    <edu.kean.fitnessapp.ui.plan.WorkoutAvatarView
+                        android:id="@+id/workout_avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no" />
+
+                    <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:christmasDecoration="avatarStage" />
+                </FrameLayout>
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/workout_avatar_focus"
@@ -105,11 +131,15 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/space_section"
+            app:christmasDecoration="cardGap" />
+
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Fitness.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_section"
             app:cardBackgroundColor="@color/color_selection">
 
             <LinearLayout
@@ -139,6 +169,13 @@
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/no_active_plan_detail"
                     android:textAppearance="@style/TextAppearance.Fitness.Body" />
+
+                <edu.kean.fitnessapp.ui.plan.MyPlanCalendarView
+                    android:id="@+id/my_plan_calendar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

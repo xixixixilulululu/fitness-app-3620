@@ -46,9 +46,12 @@
             android:paddingEnd="@dimen/space_page"
             android:paddingBottom="@dimen/space_xl">
 
+            <include layout="@layout/trainer_video_section" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section"
                 android:text="@string/trainer_subtitle"
                 android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
