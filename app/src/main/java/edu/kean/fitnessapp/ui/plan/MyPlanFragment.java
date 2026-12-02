@@ -21,6 +21,7 @@ public class MyPlanFragment extends Fragment {
     private TextView planName;
     private TextView planSummary;
     private TextView selectedMusic;
+    private View editPlanButton;
 
     @Nullable
     @Override
@@ -39,6 +40,12 @@ public class MyPlanFragment extends Fragment {
         planName = view.findViewById(R.id.my_plan_name);
         planSummary = view.findViewById(R.id.my_plan_summary);
         selectedMusic = view.findViewById(R.id.selected_music_text);
+        editPlanButton = view.findViewById(R.id.edit_plan_button);
+        editPlanButton.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), PlanBuilderActivity.class);
+            intent.putExtra(PlanBuilderActivity.EXTRA_EDIT_ACTIVE_PLAN, true);
+            startActivity(intent);
+        });
 
         view.findViewById(R.id.build_plan_button).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PlanBuilderActivity.class)));
@@ -57,6 +64,11 @@ public class MyPlanFragment extends Fragment {
     }
 
     private void refresh() {
+        // Preset trainer routines are read-only; only personal plans can be edited.
+        editPlanButton.setVisibility(preferences.hasActivePlan()
+                && AppPreferences.SOURCE_PERSONAL.equals(preferences.getPlanSource())
+                && preferences.getSavedPersonalPlanSelection() != null
+                ? View.VISIBLE : View.GONE);
         if (preferences.hasActivePlan()) {
             planName.setText(preferences.getActivePlanName());
             String summary = getString(

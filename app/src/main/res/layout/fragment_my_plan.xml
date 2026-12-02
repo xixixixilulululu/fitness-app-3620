@@ -61,6 +61,15 @@
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/no_active_plan_detail"
                     android:textAppearance="@style/TextAppearance.Fitness.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_plan_button"
+                    style="@style/Widget.Fitness.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/edit_current_plan"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

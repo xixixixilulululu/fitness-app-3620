@@ -7,6 +7,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ import edu.kean.fitnessapp.model.PlanSelection;
 public class RecommendationActivity extends AppCompatActivity {
     private PlanSelection selection;
     private PlanRecommendation recommendation;
+    private boolean editExistingPlan;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -28,6 +30,7 @@ public class RecommendationActivity extends AppCompatActivity {
 
         selection = (PlanSelection) getIntent().getSerializableExtra(PlanBuilderActivity.EXTRA_SELECTION);
         recommendation = (PlanRecommendation) getIntent().getSerializableExtra(PlanBuilderActivity.EXTRA_RECOMMENDATION);
+        editExistingPlan = getIntent().getBooleanExtra(PlanBuilderActivity.EXTRA_EDIT_ACTIVE_PLAN, false);
 
         if (selection == null || recommendation == null) {
             Toast.makeText(this, R.string.missing_recommendation, Toast.LENGTH_LONG).show();
@@ -42,7 +45,19 @@ public class RecommendationActivity extends AppCompatActivity {
                 startActivity(new Intent(this, TrainerPlansActivity.class)));
         findViewById(R.id.recommendation_music_button).setOnClickListener(v ->
                 startActivity(new Intent(this, MusicActivity.class)));
-        findViewById(R.id.save_plan_button).setOnClickListener(v -> savePlan());
+        findViewById(R.id.save_plan_button).setOnClickListener(v -> {
+            if (editExistingPlan) {
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.confirm_update_plan_title)
+                        .setMessage(R.string.confirm_update_plan_message)
+                        .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
+                        .setPositiveButton(R.string.confirm_update_plan_action,
+                                (dialog, which) -> savePlan())
+                        .show();
+            } else {
+                savePlan();
+            }
+        });
     }
 
     private void bindRecommendation() {
@@ -69,8 +84,14 @@ public class RecommendationActivity extends AppCompatActivity {
     }
 
     private void savePlan() {
-        new AppPreferences(this).saveRecommendation(selection, recommendation);
-        Toast.makeText(this, R.string.plan_saved, Toast.LENGTH_SHORT).show();
+        AppPreferences prefs = new AppPreferences(this);
+        if (editExistingPlan) {
+            prefs.updateRecommendation(selection, recommendation);
+        } else {
+            prefs.saveRecommendation(selection, recommendation);
+        }
+        Toast.makeText(this, editExistingPlan
+                ? R.string.plan_updated : R.string.plan_saved, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(MainActivity.EXTRA_DESTINATION, MainActivity.DESTINATION_HOME);

@@ -7,6 +7,12 @@ import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.TrainerPlan;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -42,6 +48,24 @@ public final class AppPreferences {
     private static final String KEY_POINTS = "reward_points";
     private static final String KEY_STREAK = "streak_days";
     private static final String KEY_LAST_COMPLETED = "last_completed_date";
+    // Lightweight on-device diary: entries are recorded only for workouts completed after installation.
+    private static final String KEY_WORKOUT_HISTORY = "workout_history_json";
+    private static final int MAX_HISTORY_ENTRIES = 100;
+    private static final int MAX_NOTE_LENGTH = 350;
+
+    public static final class WorkoutEntry {
+        public final long timestamp;
+        public final String planName;
+        public final String workoutName;
+        public final String note;
+
+        public WorkoutEntry(long timestamp, String planName, String workoutName, String note) {
+            this.timestamp = timestamp;
+            this.planName = planName;
+            this.workoutName = workoutName;
+            this.note = note;
+        }
+    }
 
     private final SharedPreferences preferences;
 
@@ -51,7 +75,17 @@ public final class AppPreferences {
     }
 
     public void saveRecommendation(PlanSelection selection, PlanRecommendation recommendation) {
-        preferences.edit()
+        savePersonalPlan(selection, recommendation, false);
+    }
+
+    /** Updates an existing personal plan without deleting workout progress or rewards. */
+    public void updateRecommendation(PlanSelection selection, PlanRecommendation recommendation) {
+        savePersonalPlan(selection, recommendation, true);
+    }
+
+    private void savePersonalPlan(PlanSelection selection, PlanRecommendation recommendation,
+                                  boolean keepProgress) {
+        SharedPreferences.Editor editor = preferences.edit()
                 .putString(KEY_PLAN_SOURCE, SOURCE_PERSONAL)
                 .putString(KEY_PLAN_ID, recommendation.getPlan().getId())
                 .putString(KEY_PLAN_NAME, recommendation.getPlan().getName())
@@ -63,11 +97,39 @@ public final class AppPreferences {
                 .putInt(KEY_DAYS, selection.getDaysPerWeek())
                 .putInt(KEY_MINUTES, selection.getSessionMinutes())
                 .putStringSet(KEY_EQUIPMENT, new LinkedHashSet<>(selection.getEquipment()))
-                .putString(KEY_SPACE, selection.getSpace())
-                .putInt(KEY_CURRENT_WORKOUT, 0)
-                .putInt(KEY_WEEKLY_COMPLETED, 0)
-                .putString(KEY_WEEK_START, currentWeekStart())
-                .apply();
+                .putString(KEY_SPACE, selection.getSpace());
+        if (!keepProgress) {
+            editor.putInt(KEY_CURRENT_WORKOUT, 0)
+                    .putInt(KEY_WEEKLY_COMPLETED, 0)
+                    .putString(KEY_WEEK_START, currentWeekStart());
+        }
+        editor.apply();
+    }
+
+    /** Null when there is no editable personal plan (including trainer plans). */
+    public PlanSelection getSavedPersonalPlanSelection() {
+        if (!hasActivePlan() || !SOURCE_PERSONAL.equals(getPlanSource())
+                || !preferences.contains(KEY_GOAL)
+                || !preferences.contains(KEY_FOCUS)
+                || !preferences.contains(KEY_TIMEFRAME)
+                || !preferences.contains(KEY_INTENSITY)
+                || !preferences.contains(KEY_DAYS)
+                || !preferences.contains(KEY_MINUTES)
+                || !preferences.contains(KEY_EQUIPMENT)
+                || !preferences.contains(KEY_SPACE)) {
+            return null;
+        }
+        Set<String> equipment = preferences.getStringSet(KEY_EQUIPMENT, null);
+        if (equipment == null || equipment.isEmpty()) return null;
+        return new PlanSelection(
+                preferences.getString(KEY_GOAL, PlanSelection.GOAL_STAY_FIT),
+                preferences.getString(KEY_FOCUS, PlanSelection.FOCUS_FULL_BODY),
+                preferences.getInt(KEY_TIMEFRAME, 4),
+                preferences.getString(KEY_INTENSITY, PlanSelection.INTENSITY_MODERATE),
+                preferences.getInt(KEY_DAYS, 4),
+                preferences.getInt(KEY_MINUTES, 30),
+                new LinkedHashSet<>(equipment),
+                preferences.getString(KEY_SPACE, PlanSelection.SPACE_DORM));
     }
 
     public void saveTrainerPlan(TrainerPlan plan) {
@@ -167,14 +229,41 @@ public final class AppPreferences {
         return today().equals(preferences.getString(KEY_LAST_COMPLETED, ""));
     }
 
+    /** Existing callers can still complete a workout without a diary note. */
     public boolean completeWorkout() {
+        return completeWorkout("", "");
+    }
+
+    /** Records the completed workout and a short, optional diary note. */
+    public boolean completeWorkout(String workoutTitle, String note) {
         if (!hasActivePlan() || hasCompletedToday()) {
             return false;
         }
-
         String previousDate = preferences.getString(KEY_LAST_COMPLETED, "");
         int nextStreak = isYesterday(previousDate) ? getStreakDays() + 1 : 1;
         int weeklyCompleted = getWeeklyCompletedWorkouts();
+        String safeNote = note == null ? "" : note.trim();
+        if (safeNote.length() > MAX_NOTE_LENGTH) {
+            safeNote = safeNote.substring(0, MAX_NOTE_LENGTH);
+        }
+
+        // Keep the session record and existing counters in one preference edit.
+        JSONArray history = readWorkoutHistory();
+        JSONObject entry = new JSONObject();
+        try {
+            entry.put("time", System.currentTimeMillis());
+            entry.put("plan", getActivePlanName());
+            entry.put("workout", workoutTitle == null ? "" : workoutTitle);
+            entry.put("note", safeNote);
+            JSONArray limited = new JSONArray();
+            limited.put(entry);
+            for (int i = 0; i < history.length() && limited.length() < MAX_HISTORY_ENTRIES; i++) {
+                limited.put(history.opt(i));
+            }
+            history = limited;
+        } catch (JSONException ignored) {
+            // JSONObject entries using these primitive values should not throw.
+        }
 
         preferences.edit()
                 .putInt(KEY_COMPLETED, getCompletedWorkouts() + 1)
@@ -184,8 +273,34 @@ public final class AppPreferences {
                 .putInt(KEY_STREAK, nextStreak)
                 .putInt(KEY_CURRENT_WORKOUT, getCurrentWorkoutIndex() + 1)
                 .putString(KEY_LAST_COMPLETED, today())
+                .putString(KEY_WORKOUT_HISTORY, history.toString())
                 .apply();
         return true;
+    }
+
+    /** Newest first; older totals are intentionally not fabricated as diary entries. */
+    public List<WorkoutEntry> getWorkoutHistory() {
+        JSONArray array = readWorkoutHistory();
+        List<WorkoutEntry> entries = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.optJSONObject(i);
+            if (item == null) continue;
+            long timestamp = item.optLong("time", 0L);
+            if (timestamp <= 0) continue;
+            entries.add(new WorkoutEntry(timestamp,
+                    item.optString("plan", ""),
+                    item.optString("workout", ""),
+                    item.optString("note", "")));
+        }
+        return entries;
+    }
+
+    private JSONArray readWorkoutHistory() {
+        try {
+            return new JSONArray(preferences.getString(KEY_WORKOUT_HISTORY, "[]"));
+        } catch (JSONException ignored) {
+            return new JSONArray();
+        }
     }
 
     private void ensureCurrentWeek() {

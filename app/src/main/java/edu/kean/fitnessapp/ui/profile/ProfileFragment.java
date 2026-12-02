@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -41,7 +42,9 @@ public class ProfileFragment extends Fragment {
     private TextInputEditText nameInput;
     private TextInputEditText weightInput;
     private TextInputEditText heightInput;
-    private TextInputEditText goalInput;
+    private MaterialAutoCompleteTextView goalInput;
+    private TextInputEditText targetWeightInput;
+    private TextInputLayout targetWeightContainer;
     private MaterialAutoCompleteTextView lifestyleInput;
     private ImageView beforeImage;
     private ImageView afterImage;
@@ -75,6 +78,8 @@ public class ProfileFragment extends Fragment {
         weightInput = view.findViewById(R.id.profile_weight);
         heightInput = view.findViewById(R.id.profile_height);
         goalInput = view.findViewById(R.id.profile_goal);
+        targetWeightInput = view.findViewById(R.id.profile_target_weight);
+        targetWeightContainer = view.findViewById(R.id.profile_target_weight_container);
         lifestyleInput = view.findViewById(R.id.profile_lifestyle);
         beforeImage = view.findViewById(R.id.profile_before_image);
         afterImage = view.findViewById(R.id.profile_after_image);
@@ -85,15 +90,49 @@ public class ProfileFragment extends Fragment {
         removeAfterButton = view.findViewById(R.id.profile_remove_after);
 
         nameInput.setText(preferences.getName());
-        weightInput.setText(preferences.getWeightKg());
-        heightInput.setText(preferences.getHeightCm());
-        goalInput.setText(preferences.getGoal());
+        weightInput.setText(preferences.getWeightLbs());
+        heightInput.setText(preferences.getHeightInches());
+        targetWeightInput.setText(preferences.getTargetWeightLbs());
+        String[] goalOptions = getResources().getStringArray(R.array.profile_goal_options);
+        goalInput.setAdapter(new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_list_item_1, goalOptions));
+        // Older versions allowed freeform goals, including numbers such as "135".
+        // Do not let that legacy value masquerade as a valid dropdown selection.
+        String savedGoal = preferences.getGoal();
+        boolean validSavedGoal = false;
+        for (String option : goalOptions) {
+            if (option.equals(savedGoal)) {
+                validSavedGoal = true;
+                break;
+            }
+        }
+        goalInput.setText(validSavedGoal ? savedGoal : "", false);
+        goalInput.setOnClickListener(v -> goalInput.showDropDown());
+        goalInput.setOnItemClickListener((parent, item, position, id) ->
+                updateTargetWeightVisibility());
+        updateTargetWeightVisibility();
         String[] lifestyleOptions = getResources().getStringArray(R.array.profile_lifestyle_options);
         ArrayAdapter<String> lifestyleAdapter = new ArrayAdapter<>(
                 requireContext(), android.R.layout.simple_list_item_1, lifestyleOptions);
         lifestyleInput.setAdapter(lifestyleAdapter);
         // Keep a previously saved value, including a custom value from the older text box.
-        lifestyleInput.setText(preferences.getLifestyle(), false);
+
+        String savedLifestyle = preferences.getLifestyle();
+
+        if (savedLifestyle == null) {
+            savedLifestyle = "";
+        }
+
+// Match the saved value to the dropdown options.
+        for (String option : lifestyleOptions) {
+            if (option.equalsIgnoreCase(savedLifestyle.trim())) {
+                savedLifestyle = option;
+                break;
+            }
+        }
+
+        lifestyleInput.setText(savedLifestyle, false);
+
         lifestyleInput.setOnClickListener(v -> lifestyleInput.showDropDown());
 
         view.findViewById(R.id.profile_save_button).setOnClickListener(v -> saveDetails(true));
@@ -127,40 +166,60 @@ public class ProfileFragment extends Fragment {
         return field.getText() == null ? "" : field.getText().toString().trim();
     }
 
+    private boolean isWeightGoal(String goal) {
+        return goal.equals(getString(R.string.profile_goal_lose_weight))
+                || goal.equals(getString(R.string.profile_goal_gain_weight))
+                || goal.equals(getString(R.string.profile_goal_maintain_weight));
+    }
+
+    private void updateTargetWeightVisibility() {
+        targetWeightContainer.setVisibility(isWeightGoal(textOf(goalInput))
+                ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean validNumber(String input, TextInputEditText field,
+                                double min, double max, int errorMessage) {
+        if (input.isEmpty()) return true;
+        try {
+            double value = Double.parseDouble(input);
+            if ((!Double.isNaN(value) && !Double.isInfinite(value)) && value >= min && value <= max) return true;
+        } catch (NumberFormatException ignored) {
+            // Show an inline error below the field.
+        }
+        field.setError(getString(errorMessage));
+        return false;
+    }
+
     private boolean saveDetails(boolean showToast) {
         String name = textOf(nameInput);
-        String weightKg = textOf(weightInput);
-        String heightCm = textOf(heightInput);
+        String weightLbs = textOf(weightInput);
+        String heightInches = textOf(heightInput);
         String goal = textOf(goalInput);
         String lifestyle = textOf(lifestyleInput);
+        String targetLbs = isWeightGoal(goal) ? textOf(targetWeightInput) : "";
 
-        if (!weightKg.isEmpty()) {
-            try {
-                double weight = Double.parseDouble(weightKg);
-                if (Double.isNaN(weight) || Double.isInfinite(weight) || weight <= 0) {
-                    weightInput.setError(getString(R.string.profile_weight_error));
-                    return false;
-                }
-            } catch (NumberFormatException e) {
-                weightInput.setError(getString(R.string.profile_weight_error));
-                return false;
+        boolean validGoal = false;
+        for (String option : getResources().getStringArray(R.array.profile_goal_options)) {
+            if (option.equals(goal)) {
+                validGoal = true;
+                break;
             }
         }
-        if (!heightCm.isEmpty()) {
-            try {
-                double height = Double.parseDouble(heightCm);
-                if (Double.isNaN(height) || Double.isInfinite(height)
-                        || height < 50 || height > 250) {
-                    heightInput.setError(getString(R.string.profile_height_error));
-                    return false;
-                }
-            } catch (NumberFormatException e) {
-                heightInput.setError(getString(R.string.profile_height_error));
-                return false;
-            }
+        if (!validGoal) {
+            goalInput.setError(getString(R.string.profile_goal_select_error));
+            goalInput.requestFocus();
+            return false;
         }
-        // A legacy custom value is retained on load, but new choices come from the dropdown.
-        preferences.saveDetails(name, weightKg, heightCm, goal, lifestyle);
+
+        if (!validNumber(weightLbs, weightInput, 1, 1500, R.string.profile_weight_error)
+                || !validNumber(heightInches, heightInput, 20, 100, R.string.profile_height_error)
+                || !validNumber(targetLbs, targetWeightInput, 1, 1500,
+                        R.string.profile_target_weight_error)) {
+            return false;
+        }
+
+        preferences.saveDetailsImperial(name, weightLbs, heightInches,
+                goal, lifestyle, targetLbs);
         if (showToast) {
             Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
         }
@@ -174,7 +233,7 @@ public class ProfileFragment extends Fragment {
             return;
         }
         if (!saveDetails(false)) return;
-        preferences.addWeightEntry(Double.parseDouble(value));
+        preferences.logWeightLbs(Double.parseDouble(value));
         refreshProgress();
         Toast.makeText(requireContext(), R.string.profile_weight_logged, Toast.LENGTH_SHORT).show();
     }
@@ -192,13 +251,15 @@ public class ProfileFragment extends Fragment {
                 ProfilePreferences.WeightEntry entry = history.get(i);
                 lines.append(format.format(new Date(entry.timestamp)))
                         .append("  —  ")
-                        .append(String.format(Locale.getDefault(), "%.1f kg", entry.kilograms));
+                        .append(String.format(Locale.getDefault(), "%.1f lbs",
+                                ProfilePreferences.kilogramsToPounds(entry.kilograms)));
                 if (i > firstShown) lines.append("\n");
             }
             weightHistoryText.setText(lines.toString());
             double difference = history.get(history.size() - 1).kilograms
                     - history.get(0).kilograms;
-            weightChangeText.setText(getString(R.string.profile_weight_change_format, difference));
+            weightChangeText.setText(getString(R.string.profile_weight_change_format,
+                    ProfilePreferences.kilogramsToPounds(difference)));
         }
         AppPreferences workout = new AppPreferences(requireContext());
         activePlanText.setText(workout.hasActivePlan()
