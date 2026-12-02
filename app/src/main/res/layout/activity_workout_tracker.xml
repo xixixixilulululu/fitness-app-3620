@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_page"
+        android:paddingTop="@dimen/space_section"
+        android:paddingEnd="@dimen/space_page"
+        android:paddingBottom="@dimen/space_xl">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tracker_back_button"
+            style="@style/Widget.Fitness.SecondaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/back" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section"
+            android:text="@string/tracker_title"
+            android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+        <TextView
+            android:id="@+id/tracker_plan_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+        <TextView
+            android:id="@+id/tracker_session_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/tracker_sample_exercises_note"
+            android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+        <TextView
+            android:id="@+id/tracker_progress_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section"
+            android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+        <ProgressBar
+            android:id="@+id/tracker_progress_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:max="1"
+            android:progressTint="@color/color_primary" />
+        <LinearLayout
+            android:id="@+id/tracker_exercise_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section"
+            android:orientation="vertical" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/space_page"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tracker_timer_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+                <TextView
+                    android:id="@+id/tracker_elapsed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="00:00:00"
+                    android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tracker_timer_button"
+                    style="@style/Widget.Fitness.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/tracker_start_timer" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/tracker_rest_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                <TextView
+                    android:id="@+id/tracker_rest_time"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="01:00"
+                    android:textAppearance="@style/TextAppearance.Fitness.Body" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tracker_rest_button"
+                    style="@style/Widget.Fitness.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/tracker_start_rest" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section"
+            android:hint="@string/workout_diary_note_hint">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/tracker_notes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minLines="2"
+                android:maxLines="4"
+                android:maxLength="350" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tracker_complete_button"
+            style="@style/Widget.Fitness.PrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section"
+            android:enabled="false"
+            android:text="@string/tracker_complete_workout" />
+    </LinearLayout>
+</ScrollView>

@@ -10,6 +10,9 @@
         android:theme="@style/Theme.FitnessApp3620">
 
         <activity
+            android:name=".ui.home.WorkoutTrackerActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.home.WorkoutHistoryActivity"
             android:exported="false" />
         <activity

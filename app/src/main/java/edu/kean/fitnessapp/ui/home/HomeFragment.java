@@ -2,14 +2,8 @@ package edu.kean.fitnessapp.ui.home;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.InputFilter;
-import android.text.InputType;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.util.TypedValue;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -90,7 +84,16 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        completeButton.setOnClickListener(v -> showCompletionDialog());
+        completeButton.setOnClickListener(v -> {
+            if (!preferences.hasActivePlan() || preferences.hasCompletedToday()) return;
+            Intent intent = new Intent(requireContext(), WorkoutTrackerActivity.class);
+            intent.putExtra(WorkoutTrackerActivity.EXTRA_PLAN_ID, preferences.getActivePlanId());
+            intent.putExtra(WorkoutTrackerActivity.EXTRA_WORKOUT_INDEX,
+                    preferences.getCurrentWorkoutIndex());
+            intent.putExtra(WorkoutTrackerActivity.EXTRA_WORKOUT_TITLE,
+                    workoutName.getText().toString());
+            startActivity(intent);
+        });
     }
 
     @Override
@@ -178,41 +181,7 @@ public class HomeFragment extends Fragment {
 
         boolean completedToday = preferences.hasCompletedToday();
         completeButton.setEnabled(!completedToday);
-        completeButton.setText(completedToday ? R.string.completed_today : R.string.complete_workout);
-    }
-
-    private void showCompletionDialog() {
-        if (!preferences.hasActivePlan() || preferences.hasCompletedToday()) return;
-        EditText noteInput = new EditText(requireContext());
-        noteInput.setHint(R.string.workout_diary_note_hint);
-        noteInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        noteInput.setMinLines(2);
-        noteInput.setMaxLines(4);
-        noteInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(350)});
-
-        LinearLayout container = new LinearLayout(requireContext());
-        int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20,
-                getResources().getDisplayMetrics());
-        container.setPadding(padding, 0, padding, 0);
-        container.addView(noteInput, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // Record the displayed workout title before advancing the plan to the next session.
-        String currentTitle = workoutName.getText().toString();
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.workout_diary_complete_title)
-                .setMessage(R.string.workout_diary_complete_message)
-                .setView(container)
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> {})
-                .setPositiveButton(R.string.workout_diary_save_completion, (dialog, which) -> {
-                    boolean completed = preferences.completeWorkout(currentTitle,
-                            noteInput.getText().toString());
-                    Toast.makeText(requireContext(), completed
-                            ? R.string.workout_completed_message
-                            : R.string.already_completed_today, Toast.LENGTH_SHORT).show();
-                    refresh();
-                }).show();
+        completeButton.setText(completedToday ? R.string.completed_today : R.string.tracker_start_workout);
     }
 
     private void refreshHistoryPreview() {
@@ -229,6 +198,11 @@ public class HomeFragment extends Fragment {
             summary.append(format.format(new Date(entry.timestamp)))
                     .append("  •  ")
                     .append(entry.workoutName.isEmpty() ? entry.planName : entry.workoutName);
+            if (entry.durationSeconds > 0) {
+                summary.append("  •  ")
+                        .append(entry.durationSeconds / 60).append(" min ")
+                        .append(entry.durationSeconds % 60).append(" sec");
+            }
             if (!entry.note.isEmpty()) {
                 summary.append("\n").append(entry.note);
             }

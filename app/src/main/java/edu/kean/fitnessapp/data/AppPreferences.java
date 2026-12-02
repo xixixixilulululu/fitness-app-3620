@@ -58,12 +58,17 @@ public final class AppPreferences {
         public final String planName;
         public final String workoutName;
         public final String note;
+        public final int durationSeconds;
+        public final String exerciseSummary;
 
-        public WorkoutEntry(long timestamp, String planName, String workoutName, String note) {
+        public WorkoutEntry(long timestamp, String planName, String workoutName, String note,
+                            int durationSeconds, String exerciseSummary) {
             this.timestamp = timestamp;
             this.planName = planName;
             this.workoutName = workoutName;
             this.note = note;
+            this.durationSeconds = durationSeconds;
+            this.exerciseSummary = exerciseSummary;
         }
     }
 
@@ -236,6 +241,12 @@ public final class AppPreferences {
 
     /** Records the completed workout and a short, optional diary note. */
     public boolean completeWorkout(String workoutTitle, String note) {
+        return completeWorkout(workoutTitle, note, 0, "");
+    }
+
+    /** Saves completed exercise details and a timer value alongside the existing counters. */
+    public boolean completeWorkout(String workoutTitle, String note,
+                                   int durationSeconds, String exerciseSummary) {
         if (!hasActivePlan() || hasCompletedToday()) {
             return false;
         }
@@ -255,6 +266,9 @@ public final class AppPreferences {
             entry.put("plan", getActivePlanName());
             entry.put("workout", workoutTitle == null ? "" : workoutTitle);
             entry.put("note", safeNote);
+            entry.put("duration_seconds", Math.max(0, durationSeconds));
+            String safeSummary = exerciseSummary == null ? "" : exerciseSummary.trim();
+            entry.put("exercise_summary", safeSummary.substring(0, Math.min(1500, safeSummary.length())));
             JSONArray limited = new JSONArray();
             limited.put(entry);
             for (int i = 0; i < history.length() && limited.length() < MAX_HISTORY_ENTRIES; i++) {
@@ -290,7 +304,9 @@ public final class AppPreferences {
             entries.add(new WorkoutEntry(timestamp,
                     item.optString("plan", ""),
                     item.optString("workout", ""),
-                    item.optString("note", "")));
+                    item.optString("note", ""),
+                    Math.max(0, item.optInt("duration_seconds", 0)),
+                    item.optString("exercise_summary", "")));
         }
         return entries;
     }

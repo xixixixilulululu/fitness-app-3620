@@ -46,6 +46,19 @@ public class WorkoutHistoryActivity extends AppCompatActivity {
             TextView noteText = row.findViewById(R.id.history_item_note);
             title.setText(entry.workoutName.isEmpty() ? entry.planName : entry.workoutName);
             dateText.setText(date.format(new Date(entry.timestamp)) + "  •  " + entry.planName);
+            TextView durationText = row.findViewById(R.id.history_item_duration);
+            TextView exercisesText = row.findViewById(R.id.history_item_exercises);
+            if (entry.durationSeconds > 0) {
+                String elapsed = String.format(Locale.getDefault(), "%d:%02d",
+                        entry.durationSeconds / 60, entry.durationSeconds % 60);
+                durationText.setText(getString(R.string.tracker_history_duration, elapsed));
+                durationText.setVisibility(View.VISIBLE);
+            }
+            if (!entry.exerciseSummary.isEmpty()) {
+                exercisesText.setText(getString(R.string.tracker_history_exercises)
+                        + "\n" + entry.exerciseSummary);
+                exercisesText.setVisibility(View.VISIBLE);
+            }
             if (entry.note.isEmpty()) {
                 noteText.setVisibility(View.GONE);
             } else {

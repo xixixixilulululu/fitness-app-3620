@@ -280,4 +280,27 @@
     <string name="workout_diary_save_completion">Save workout</string>
     <string name="workout_diary_full_subtitle">Your latest 100 logged sessions, newest first.</string>
     <string name="workout_diary_older_note">Earlier workout totals remain saved, but past sessions are not retroactively added to this diary.</string>
+    <!-- Exercise tracker: suggested templates, not the trainer's prescribed exercise list. -->
+    <string name="tracker_title">Workout tracker</string>
+    <string name="tracker_start_workout">Start workout</string>
+    <string name="tracker_sample_exercises_note">Suggested exercise template for this session. Your plan provides session names, not exact exercises. Adjust exercises to your ability.</string>
+    <string name="tracker_progress_format">%1$d of %2$d sets complete</string>
+    <string name="tracker_exercise_target_format">%1$d sets · %2$s per set</string>
+    <string name="tracker_set_target">Set %1$d — %2$s</string>
+    <string name="tracker_set_number">Set %1$d</string>
+    <string name="tracker_actual_hint">Actual</string>
+    <string name="tracker_actual_description">Actual count for %1$s set %2$d</string>
+    <string name="tracker_timer_title">Workout timer</string>
+    <string name="tracker_start_timer">Start timer</string>
+    <string name="tracker_pause_timer">Pause timer</string>
+    <string name="tracker_rest_title">Rest timer (60 seconds)</string>
+    <string name="tracker_start_rest">Start / restart 60-second rest</string>
+    <string name="tracker_rest_complete">Rest complete</string>
+    <string name="tracker_complete_workout">Finish &amp; save workout</string>
+    <string name="tracker_confirm_title">Save completed workout?</string>
+    <string name="tracker_confirm_message">Your exercises, duration, and optional note will be saved to Workout History. Completing the session awards 10 points once today.</string>
+    <string name="tracker_save_workout">Save workout</string>
+    <string name="tracker_session_changed">This workout is no longer available. Return to Home.</string>
+    <string name="tracker_history_duration">Duration: %1$s</string>
+    <string name="tracker_history_exercises">Exercises &amp; sets</string>
 </resources>
