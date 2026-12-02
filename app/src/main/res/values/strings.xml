@@ -136,11 +136,11 @@
     <string name="missing_recommendation">The recommendation could not be loaded. Please build your plan again.</string>
 
     <string name="trainer_title">Featured Trainer Plans</string>
-    <string name="trainer_subtitle">Compare each fictional profile’s measurements, goal, equipment, and routine before choosing.</string>
+    <string name="trainer_subtitle">Meet our virtual guest coaches and explore their weekly training plans.</string>
     <string name="trainer_disclaimer">Illustrative data only. Results vary, and body measurements alone should not determine a workout plan.</string>
-    <string name="sample_profile">Fictional example profile</string>
     <string name="trainer_profile_metrics_format">Height: %1$d cm (%2$d ft %3$d in)\nIllustrative progress: %4$.0f kg (%5$d lb) → %6$.0f kg (%7$d lb)\nExample journey: %8$d days</string>
     <string name="trainer_maya">Maya Chen</string>
+    <string name="trainer_maya_role">Team Guest Coach • Cardio &amp; Mobility</string>
     <string name="trainer_maya_image_description">Illustrated portrait of fictional profile Maya Chen</string>
     <string name="trainer_maya_plan">Lean &amp; Energized</string>
     <string name="trainer_maya_detail">Fat loss • Moderate • 4 days/week • 30 minutes • Mat or bands</string>
@@ -148,12 +148,14 @@
     <string name="trainer_schedule_label">Weekly schedule</string>
     <string name="trainer_maya_schedule">Mon — Cardio circuit\nTue — Full-body strength\nThu — Low-impact intervals\nSat — Mobility and core</string>
     <string name="trainer_jordan">Jordan Brooks</string>
+    <string name="trainer_jordan_role">Team Guest Coach • Small-Space Strength</string>
     <string name="trainer_jordan_image_description">Illustrated portrait of fictional profile Jordan Brooks</string>
     <string name="trainer_jordan_plan">Dorm Strength</string>
     <string name="trainer_jordan_detail">Build muscle • Moderate • 3 days/week • 35 minutes • Bands or dumbbells</string>
     <string name="trainer_jordan_description">A compact-space strength routine with simple progressions.</string>
     <string name="trainer_jordan_schedule">Mon — Upper-body strength\nWed — Lower-body strength\nFri — Full-body circuit</string>
     <string name="trainer_alex">Alex Rivera</string>
+    <string name="trainer_alex_role">Team Guest Coach • Strength &amp; Power</string>
     <string name="trainer_alex_image_description">Illustrated portrait of fictional profile Alex Rivera</string>
     <string name="trainer_alex_plan">Power Builder</string>
     <string name="trainer_alex_detail">Build muscle • High • 5 days/week • 50 minutes • Dumbbells</string>
@@ -180,6 +182,8 @@
     <string name="music_selected_stopped_status">Selected: %1$s • Playback stopped</string>
     <string name="stop_music">Stop music</string>
     <string name="now_playing_format">Now playing: %1$s</string>
+    <string name="music_paused_status">Paused: %1$s</string>
+    <string name="music_workout_time_format">Workout time • %1$s</string>
     <string name="music_stopped">Music stopped</string>
     <string name="music_unavailable">This music track is unavailable.</string>
     <string name="content_back">Go back</string>

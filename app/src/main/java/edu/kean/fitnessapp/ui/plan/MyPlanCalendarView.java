@@ -59,11 +59,6 @@ public final class MyPlanCalendarView extends LinearLayout {
     }
 
     void refresh() {
-        if (!preferences.hasActivePlan() && !preferences.hasScheduledTrainerVideos()) {
-            setVisibility(GONE);
-            return;
-        }
-        setVisibility(VISIBLE);
         Calendar today = Calendar.getInstance();
         Calendar start = mondayFor(selectedDate);
         Calendar end = (Calendar) start.clone();

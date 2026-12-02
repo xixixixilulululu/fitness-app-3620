@@ -32,6 +32,17 @@
             android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
     </LinearLayout>
 
+    <Chronometer
+        android:id="@+id/music_workout_timer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:format="@string/music_workout_time_format"
+        android:paddingStart="@dimen/space_page"
+        android:paddingEnd="@dimen/space_page"
+        android:paddingBottom="@dimen/space_sm"
+        android:textAppearance="@style/TextAppearance.Fitness.CardTitle"
+        android:visibility="gone" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -54,6 +54,21 @@ public class CompletePlanFlowInstrumentedTest {
     }
 
     @Test
+    public void calendarShowsEmptyDaysBeforePlanIsSaved() {
+        onView(withId(R.id.nav_my_plan)).perform(click());
+        onView(withId(R.id.my_plan_calendar_workout))
+                .perform(scrollTo())
+                .check(matches(withText(R.string.my_plan_calendar_no_workout)));
+        onView(withId(R.id.my_plan_calendar_next)).perform(scrollTo(), click());
+        onView(withId(R.id.my_plan_calendar_workout))
+                .perform(scrollTo())
+                .check(matches(withText(R.string.my_plan_calendar_no_workout)));
+        onView(withId(R.id.my_plan_calendar_previous)).perform(scrollTo(), click());
+        onView(withId(R.id.my_plan_calendar_week))
+                .check(matches(withText(R.string.my_plan_calendar_this_week)));
+    }
+
+    @Test
     public void buildSaveCompleteAndRewardFlowWorksEndToEnd() {
         onView(withId(R.id.nav_my_plan)).perform(click());
         onView(withId(R.id.build_plan_button)).perform(scrollTo(), click());
@@ -97,6 +112,9 @@ public class CompletePlanFlowInstrumentedTest {
         onView(withId(R.id.nav_my_plan)).perform(click());
         onView(withId(R.id.trainer_plans_button)).perform(scrollTo(), click());
 
+        onView(withText(R.string.trainer_jordan_role))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()));
         onView(withText(R.string.trainer_jordan_schedule))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()));
