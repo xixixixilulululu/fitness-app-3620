@@ -64,6 +64,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
+                    android:hint="@string/profile_height_label"
+                    app:suffixText="@string/profile_height_unit">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/profile_height"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
                     android:hint="@string/profile_weight_label"
                     app:suffixText="@string/profile_weight_unit">
                     <com.google.android.material.textfield.TextInputEditText

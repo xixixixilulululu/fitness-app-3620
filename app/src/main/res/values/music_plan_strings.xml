@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_built_in_tracks">Built-in tracks</string>
+    <string name="music_finish_and_save">Finish &amp; save</string>
+    <string name="music_logged_today">Workout time saved today • %1$s</string>
+    <string name="music_plan_summary">Your scheduled songs and workout time by date.</string>
+    <string name="music_youtube_workout_status">YouTube workout: %1$s</string>
+    <string name="music_add_today">Add to today</string>
+    <string name="music_added_today">Added today</string>
+    <string name="music_add_today_description">Add %1$s to today’s plan</string>
+    <string name="music_added_today_description">%1$s was added to today’s plan</string>
+    <string name="music_choose_date">Choose date</string>
+    <string name="music_choose_date_description">Choose a date for %1$s</string>
+    <string name="music_plan_date_title">Choose a workout date</string>
+    <string name="music_added_on_date">Track added to %1$s.</string>
+    <string name="music_already_on_date">Track is already scheduled for %1$s.</string>
+</resources>

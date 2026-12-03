@@ -1,0 +1,56 @@
+Fitness App — Merge Conflict Resolution (December 3, 2026)
+
+WHAT IS INSIDE
+  app/src/main/java/edu/kean/fitnessapp/data/AppPreferences.java
+  app/src/main/java/edu/kean/fitnessapp/data/ProfilePreferences.java
+  app/src/main/java/edu/kean/fitnessapp/ui/plan/MyPlanFragment.java
+  app/src/main/java/edu/kean/fitnessapp/ui/plan/PlanBuilderActivity.java
+
+This resolves the exact conflict-marked four files uploaded by the user. It preserves:
+- Personal plan editing, saved answers, and Profile-goal preselection
+- Workout diary, per-exercise details, points, streaks
+- Main-branch avatar training level/date tracking and trainer video scheduling
+- Main-branch avatar/calendar interactions and plan-builder visual styling
+- Profile inches/lbs UI with centimeters/kilograms persisted for compatibility
+
+KEY FIX: ProfilePreferences.saveDetails(name, heightCm, weightKg, goal, lifestyle)
+now uses the main-branch argument order; saveDetailsImperial() has been
+corrected accordingly. Duplicate KEY_HEIGHT/getHeightCm()/putString removed.
+
+INSTALL (run in macOS Terminal in an existing merge, on the feature branch):
+
+  cd ~/fitness-app-3620
+  git status
+
+  # Backup these four pre-resolution files:
+  zip -q ~/Desktop/FitnessApp-PreResolution-Backup.zip \
+    app/src/main/java/edu/kean/fitnessapp/data/AppPreferences.java \
+    app/src/main/java/edu/kean/fitnessapp/data/ProfilePreferences.java \
+    app/src/main/java/edu/kean/fitnessapp/ui/plan/MyPlanFragment.java \
+    app/src/main/java/edu/kean/fitnessapp/ui/plan/PlanBuilderActivity.java
+
+  # Download FitnessApp_Resolved_Merge_Files.zip into ~/Downloads, then:
+  unzip -o ~/Downloads/FitnessApp_Resolved_Merge_Files.zip -d .
+
+  git add app/src/main/java/edu/kean/fitnessapp/data/AppPreferences.java \
+          app/src/main/java/edu/kean/fitnessapp/data/ProfilePreferences.java \
+          app/src/main/java/edu/kean/fitnessapp/ui/plan/MyPlanFragment.java \
+          app/src/main/java/edu/kean/fitnessapp/ui/plan/PlanBuilderActivity.java
+  git diff --name-only --diff-filter=U
+  grep -RInE '^(<<<<<<<|=======|>>>>>>>)' app/src/main
+  ./gradlew clean :app:assembleDebug
+
+Only after no unmerged paths remain, no conflict markers appear, build passes,
+and the combined features have been tested:
+  git merge --continue
+  git push origin feature/exercise-tracker
+
+Do not push to main yet; reviewers can inspect the Pull Request.
+
+LIMITATIONS
+- Java conflict markers and duplicate declarations checked.
+- Java source syntax checked; Android SDK and teammate's full current main
+  project are not available here, so no complete Gradle build was verified.
+- If Gradle reports missing IDs/strings/resources after resolving these files,
+  show the specific error. There may be other merge changes not included in
+  this four-file upload.

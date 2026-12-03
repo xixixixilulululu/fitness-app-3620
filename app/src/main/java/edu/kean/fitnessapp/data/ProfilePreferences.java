@@ -15,8 +15,8 @@ import java.util.Locale;
 public final class ProfilePreferences {
     private static final String FILE = "fitness_profile_preferences";
     private static final String KEY_NAME = "profile_name";
-    private static final String KEY_WEIGHT = "profile_weight_kg";
     private static final String KEY_HEIGHT = "profile_height_cm";
+    private static final String KEY_WEIGHT = "profile_weight_kg";
     private static final String KEY_TARGET_WEIGHT_KG = "profile_target_weight_kg";
     private static final double KG_PER_LB = 0.45359237;
     private static final double CM_PER_INCH = 2.54;
@@ -35,8 +35,8 @@ public final class ProfilePreferences {
     }
 
     public String getName() { return data.getString(KEY_NAME, ""); }
-    public String getWeightKg() { return data.getString(KEY_WEIGHT, ""); }
     public String getHeightCm() { return data.getString(KEY_HEIGHT, ""); }
+    public String getWeightKg() { return data.getString(KEY_WEIGHT, ""); }
 
     // Keep old saved kg/cm values intact and convert only at the UI boundary.
     public String getWeightLbs() { return metricToDisplay(getWeightKg(), KG_PER_LB); }
@@ -65,8 +65,9 @@ public final class ProfilePreferences {
     /** API for the pounds/inches Profile UI. Existing kg/cm storage remains compatible. */
     public void saveDetailsImperial(String name, String pounds, String inches,
                                     String goal, String lifestyle, String targetPounds) {
-        saveDetails(name, toMetricString(pounds, KG_PER_LB),
-                toMetricString(inches, CM_PER_INCH), goal, lifestyle);
+        // Keep existing on-disk metric keys; convert the displayed units before saving.
+        saveDetails(name, toMetricString(inches, CM_PER_INCH),
+                toMetricString(pounds, KG_PER_LB), goal, lifestyle);
         data.edit().putString(KEY_TARGET_WEIGHT_KG,
                 toMetricString(targetPounds, KG_PER_LB)).apply();
     }
@@ -89,18 +90,18 @@ public final class ProfilePreferences {
     public String getBeforePhotoUri() { return data.getString(KEY_BEFORE_URI, ""); }
     public String getAfterPhotoUri() { return data.getString(KEY_AFTER_URI, ""); }
 
-    /** Backward-compatible entry point for existing profile data callers. */
+    /** Backward-compatible entry point for older profile callers that do not supply height. */
     public void saveDetails(String name, String weightKg, String goal, String lifestyle) {
-        saveDetails(name, weightKg, getHeightCm(), goal, lifestyle);
+        saveDetails(name, getHeightCm(), weightKg, goal, lifestyle);
     }
 
-    /** Saving profile details does not create a weight-log entry. Logging is an explicit action. */
-    public void saveDetails(String name, String weightKg, String heightCm,
+    /** Saves metric storage values; heightCm comes before weightKg for main-branch compatibility. */
+    public void saveDetails(String name, String heightCm, String weightKg,
                             String goal, String lifestyle) {
         data.edit()
                 .putString(KEY_NAME, name)
-                .putString(KEY_WEIGHT, weightKg)
                 .putString(KEY_HEIGHT, heightCm)
+                .putString(KEY_WEIGHT, weightKg)
                 .putString(KEY_GOAL, goal)
                 .putString(KEY_LIFESTYLE, lifestyle)
                 .apply();

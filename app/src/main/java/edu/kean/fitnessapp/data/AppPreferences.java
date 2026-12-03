@@ -3,21 +3,26 @@ package edu.kean.fitnessapp.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.annotation.Nullable;
+
+import edu.kean.fitnessapp.logic.AvatarTrainingProgress;
 import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.TrainerPlan;
+import edu.kean.fitnessapp.model.TrainerVideo;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -71,6 +76,13 @@ public final class AppPreferences {
             this.exerciseSummary = exerciseSummary;
         }
     }
+    private static final String KEY_AVATAR_COMPLETION_DATES = "avatar_training_completed_dates";
+    private static final String KEY_TRAINER_VIDEOS_PREFIX = "trainer_videos_on_";
+    private static final String KEY_IMPORTED_VIDEO_IDS = "imported_trainer_video_ids";
+    private static final String KEY_IMPORTED_VIDEO_TITLE_PREFIX = "imported_trainer_video_title_";
+    private static final String KEY_IMPORTED_VIDEO_CREATOR_PREFIX = "imported_trainer_video_creator_";
+    private static final Object TRAINER_VIDEOS_LOCK = new Object();
+    private static final Object WORKOUT_COMPLETION_LOCK = new Object();
 
     private final SharedPreferences preferences;
 
@@ -198,6 +210,136 @@ public final class AppPreferences {
         return values == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(values);
     }
 
+    public boolean addTrainerVideoForToday(String videoId) {
+        return addTrainerVideoForDate(Calendar.getInstance(), videoId);
+    }
+
+    public boolean addTrainerVideoForDate(Calendar date, String videoId) {
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            if (savedTrainerVideoById(videoId) == null) {
+                return false;
+            }
+            return scheduleTrainerVideo(preferences.edit(), date, videoId);
+        }
+    }
+
+    public boolean importTrainerVideoForToday(TrainerVideo video) {
+        return importTrainerVideoForDate(Calendar.getInstance(), video);
+    }
+
+    public boolean importTrainerVideoForDate(Calendar date, TrainerVideo video) {
+        TrainerVideo canonical = TrainerVideoRepository.parseYouTubeLink(video.getUrl());
+        if (canonical == null || !canonical.getId().equals(video.getId())) {
+            return false;
+        }
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            String id = canonical.getId();
+            SharedPreferences.Editor editor = preferences.edit();
+            if (TrainerVideoRepository.findById(id) == null) {
+                Set<String> importedIds = new LinkedHashSet<>(importedTrainerVideoIds());
+                if (importedIds.add(id)) {
+                    editor.putStringSet(KEY_IMPORTED_VIDEO_IDS, importedIds);
+                }
+                saveImportedVideoDetails(editor, canonical, video);
+            }
+            return scheduleTrainerVideo(editor, date, id);
+        }
+    }
+
+    public void updateImportedTrainerVideo(TrainerVideo video) {
+        synchronized (TRAINER_VIDEOS_LOCK) {
+            if (!importedTrainerVideoIds().contains(video.getId())) {
+                return;
+            }
+            TrainerVideo canonical = TrainerVideoRepository.videoForId(video.getId());
+            if (canonical != null) {
+                SharedPreferences.Editor editor = preferences.edit();
+                saveImportedVideoDetails(editor, canonical, video);
+                editor.apply();
+            }
+        }
+    }
+
+    private void saveImportedVideoDetails(SharedPreferences.Editor editor,
+                                          TrainerVideo canonical, TrainerVideo video) {
+        TrainerVideo details = canonical.withMetadata(video.getTitle(), video.getCreator());
+        if (!TrainerVideoRepository.IMPORTED_VIDEO_TITLE.equals(details.getTitle())) {
+            editor.putString(KEY_IMPORTED_VIDEO_TITLE_PREFIX + details.getId(), details.getTitle());
+        }
+        if (!details.getCreator().isEmpty()) {
+            editor.putString(KEY_IMPORTED_VIDEO_CREATOR_PREFIX + details.getId(), details.getCreator());
+        }
+    }
+
+    private boolean scheduleTrainerVideo(SharedPreferences.Editor editor, Calendar date, String videoId) {
+        String key = scheduledTrainerVideosKey(date);
+        Set<String> updated = new LinkedHashSet<>(
+                preferences.getStringSet(key, Collections.emptySet()));
+        boolean added = updated.add(videoId);
+        if (added) {
+            editor.putStringSet(key, updated);
+        }
+        editor.apply();
+        return added;
+    }
+
+    public List<TrainerVideo> getImportedTrainerVideos() {
+        return savedTrainerVideos(importedTrainerVideoIds());
+    }
+
+    public List<TrainerVideo> getTrainerVideosForDate(Calendar date) {
+        Set<String> selected = preferences.getStringSet(
+                scheduledTrainerVideosKey(date), Collections.emptySet());
+        return savedTrainerVideos(selected);
+    }
+
+    private List<TrainerVideo> savedTrainerVideos(Set<String> ids) {
+        List<String> orderedIds = new ArrayList<>(ids);
+        Collections.sort(orderedIds);
+        List<TrainerVideo> videos = new ArrayList<>();
+        for (String id : orderedIds) {
+            TrainerVideo video = savedTrainerVideoById(id);
+            if (video != null) {
+                videos.add(video);
+            }
+        }
+        return videos;
+    }
+
+    private Set<String> importedTrainerVideoIds() {
+        return preferences.getStringSet(KEY_IMPORTED_VIDEO_IDS, Collections.emptySet());
+    }
+
+    @Nullable
+    private TrainerVideo savedTrainerVideoById(String id) {
+        TrainerVideo curated = TrainerVideoRepository.findById(id);
+        if (curated != null) {
+            return curated;
+        }
+        if (!importedTrainerVideoIds().contains(id)) {
+            return null;
+        }
+        TrainerVideo base = TrainerVideoRepository.videoForId(id);
+        return base == null ? null : base.withMetadata(
+                preferences.getString(KEY_IMPORTED_VIDEO_TITLE_PREFIX + id, null),
+                preferences.getString(KEY_IMPORTED_VIDEO_CREATOR_PREFIX + id, null));
+    }
+
+    public boolean hasScheduledTrainerVideos() {
+        for (String key : preferences.getAll().keySet()) {
+            if (key.startsWith(KEY_TRAINER_VIDEOS_PREFIX)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String scheduledTrainerVideosKey(Calendar date) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        format.setTimeZone(date.getTimeZone());
+        return KEY_TRAINER_VIDEOS_PREFIX + format.format(date.getTime());
+    }
+
     public void saveSelectedMusic(String id, String title) {
         preferences.edit()
                 .putString(KEY_MUSIC_ID, id)
@@ -234,62 +376,80 @@ public final class AppPreferences {
         return today().equals(preferences.getString(KEY_LAST_COMPLETED, ""));
     }
 
-    /** Existing callers can still complete a workout without a diary note. */
+    /** Avatar level uses a distinct set of calendar dates so all completed sessions count once. */
+    public int getAvatarTrainingLevel() {
+        String lastCompleted = preferences.getString(KEY_LAST_COMPLETED, "");
+        return AvatarTrainingProgress.levelOn(today(), workoutCompletionDates(lastCompleted));
+    }
+
+    private Set<String> workoutCompletionDates(String lastCompleted) {
+        Set<String> dates = preferences.getStringSet(KEY_AVATAR_COMPLETION_DATES, Collections.emptySet());
+        return dates.isEmpty() && !lastCompleted.isEmpty() ? Collections.singleton(lastCompleted) : dates;
+    }
+
+    /** Existing callers can still complete a workout without an explicit diary note. */
     public boolean completeWorkout() {
         return completeWorkout("", "");
     }
 
-    /** Records the completed workout and a short, optional diary note. */
     public boolean completeWorkout(String workoutTitle, String note) {
         return completeWorkout(workoutTitle, note, 0, "");
     }
 
-    /** Saves completed exercise details and a timer value alongside the existing counters. */
+    /** Saves diary, workout counters, reward points and avatar completion together. */
     public boolean completeWorkout(String workoutTitle, String note,
                                    int durationSeconds, String exerciseSummary) {
-        if (!hasActivePlan() || hasCompletedToday()) {
-            return false;
-        }
-        String previousDate = preferences.getString(KEY_LAST_COMPLETED, "");
-        int nextStreak = isYesterday(previousDate) ? getStreakDays() + 1 : 1;
-        int weeklyCompleted = getWeeklyCompletedWorkouts();
-        String safeNote = note == null ? "" : note.trim();
-        if (safeNote.length() > MAX_NOTE_LENGTH) {
-            safeNote = safeNote.substring(0, MAX_NOTE_LENGTH);
-        }
-
-        // Keep the session record and existing counters in one preference edit.
-        JSONArray history = readWorkoutHistory();
-        JSONObject entry = new JSONObject();
-        try {
-            entry.put("time", System.currentTimeMillis());
-            entry.put("plan", getActivePlanName());
-            entry.put("workout", workoutTitle == null ? "" : workoutTitle);
-            entry.put("note", safeNote);
-            entry.put("duration_seconds", Math.max(0, durationSeconds));
-            String safeSummary = exerciseSummary == null ? "" : exerciseSummary.trim();
-            entry.put("exercise_summary", safeSummary.substring(0, Math.min(1500, safeSummary.length())));
-            JSONArray limited = new JSONArray();
-            limited.put(entry);
-            for (int i = 0; i < history.length() && limited.length() < MAX_HISTORY_ENTRIES; i++) {
-                limited.put(history.opt(i));
+        synchronized (WORKOUT_COMPLETION_LOCK) {
+            String completedDate = today();
+            String previousDate = preferences.getString(KEY_LAST_COMPLETED, "");
+            if (!hasActivePlan() || completedDate.equals(previousDate)) {
+                return false;
             }
-            history = limited;
-        } catch (JSONException ignored) {
-            // JSONObject entries using these primitive values should not throw.
-        }
 
-        preferences.edit()
-                .putInt(KEY_COMPLETED, getCompletedWorkouts() + 1)
-                .putInt(KEY_WEEKLY_COMPLETED, weeklyCompleted + 1)
-                .putString(KEY_WEEK_START, currentWeekStart())
-                .putInt(KEY_POINTS, getRewardPoints() + 10)
-                .putInt(KEY_STREAK, nextStreak)
-                .putInt(KEY_CURRENT_WORKOUT, getCurrentWorkoutIndex() + 1)
-                .putString(KEY_LAST_COMPLETED, today())
-                .putString(KEY_WORKOUT_HISTORY, history.toString())
-                .apply();
-        return true;
+            int nextStreak = isYesterday(previousDate) ? getStreakDays() + 1 : 1;
+            int weeklyCompleted = getWeeklyCompletedWorkouts();
+            Set<String> completionDates = new LinkedHashSet<>(workoutCompletionDates(previousDate));
+            completionDates.add(completedDate);
+
+            String safeNote = note == null ? "" : note.trim();
+            if (safeNote.length() > MAX_NOTE_LENGTH) {
+                safeNote = safeNote.substring(0, MAX_NOTE_LENGTH);
+            }
+
+            JSONArray history = readWorkoutHistory();
+            JSONObject entry = new JSONObject();
+            try {
+                entry.put("time", System.currentTimeMillis());
+                entry.put("plan", getActivePlanName());
+                entry.put("workout", workoutTitle == null ? "" : workoutTitle);
+                entry.put("note", safeNote);
+                entry.put("duration_seconds", Math.max(0, durationSeconds));
+                String safeSummary = exerciseSummary == null ? "" : exerciseSummary.trim();
+                entry.put("exercise_summary", safeSummary.substring(0,
+                        Math.min(1500, safeSummary.length())));
+                JSONArray limited = new JSONArray();
+                limited.put(entry);
+                for (int i = 0; i < history.length() && limited.length() < MAX_HISTORY_ENTRIES; i++) {
+                    limited.put(history.opt(i));
+                }
+                history = limited;
+            } catch (JSONException ignored) {
+                // All entries use simple JSON-compatible primitive values.
+            }
+
+            preferences.edit()
+                    .putInt(KEY_COMPLETED, getCompletedWorkouts() + 1)
+                    .putInt(KEY_WEEKLY_COMPLETED, weeklyCompleted + 1)
+                    .putString(KEY_WEEK_START, currentWeekStart())
+                    .putInt(KEY_POINTS, getRewardPoints() + 10)
+                    .putInt(KEY_STREAK, nextStreak)
+                    .putInt(KEY_CURRENT_WORKOUT, getCurrentWorkoutIndex() + 1)
+                    .putString(KEY_LAST_COMPLETED, completedDate)
+                    .putStringSet(KEY_AVATAR_COMPLETION_DATES, completionDates)
+                    .putString(KEY_WORKOUT_HISTORY, history.toString())
+                    .apply();
+            return true;
+        }
     }
 
     /** Newest first; older totals are intentionally not fabricated as diary entries. */
