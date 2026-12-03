@@ -1,7 +1,8 @@
 package edu.kean.fitnessapp.ui.plan;
 
-import android.content.Intent;
+import android.app.DatePickerDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -18,6 +19,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -38,6 +40,7 @@ public class TrainerPlansActivity extends AppCompatActivity {
     private LinearLayout videoItems;
     private TextInputEditText videoLink;
     private TextInputLayout videoLinkField;
+    @Nullable private DatePickerDialog videoDatePicker;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -48,10 +51,11 @@ public class TrainerPlansActivity extends AppCompatActivity {
         videoItems = findViewById(R.id.trainer_video_items);
         videoLink = findViewById(R.id.trainer_video_link);
         videoLinkField = findViewById(R.id.trainer_video_link_field);
-        findViewById(R.id.trainer_video_import_button).setOnClickListener(v -> importVideo());
+        findViewById(R.id.trainer_video_import_button).setOnClickListener(v -> importVideo(false));
+        findViewById(R.id.trainer_video_import_date_button).setOnClickListener(v -> importVideo(true));
         videoLink.setOnEditorActionListener((view, action, event) -> {
             if (action != EditorInfo.IME_ACTION_DONE) return false;
-            importVideo();
+            importVideo(true);
             return true;
         });
 
@@ -69,6 +73,12 @@ public class TrainerPlansActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         renderVideos();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (videoDatePicker != null) videoDatePicker.dismiss();
+        super.onDestroy();
     }
 
     private void renderVideos() {
@@ -98,6 +108,10 @@ public class TrainerPlansActivity extends AppCompatActivity {
                 showAddResult(preferences.addTrainerVideoForToday(video.getId()));
                 renderVideos();
             });
+            View addDate = row.findViewById(R.id.trainer_video_add_date_button);
+            addDate.setContentDescription(getString(R.string.trainer_video_add_date_description,
+                    video.getTitle()));
+            addDate.setOnClickListener(v -> chooseVideoDate(video, false));
             videoItems.addView(row);
         }
     }
@@ -109,7 +123,7 @@ public class TrainerPlansActivity extends AppCompatActivity {
                 : R.string.trainer_video_add_description, video.getTitle()));
     }
 
-    private void importVideo() {
+    private void importVideo(boolean chooseDate) {
         String link = videoLink.getText() == null ? "" : videoLink.getText().toString();
         TrainerVideo video = TrainerVideoRepository.parseYouTubeLink(link);
         if (video == null) {
@@ -118,11 +132,42 @@ public class TrainerPlansActivity extends AppCompatActivity {
             return;
         }
         videoLinkField.setError(null);
-        showAddResult(preferences.importTrainerVideoForToday(video));
-        videoLink.setText("");
         InputMethodManager input = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if (input != null) input.hideSoftInputFromWindow(videoLink.getWindowToken(), 0);
         videoLink.clearFocus();
+        if (chooseDate) {
+            chooseVideoDate(video, true);
+        } else {
+            showAddResult(preferences.importTrainerVideoForToday(video));
+            finishImport(video);
+        }
+    }
+
+    private void chooseVideoDate(TrainerVideo video, boolean importing) {
+        if (videoDatePicker != null) videoDatePicker.dismiss();
+        videoDatePicker = MyPlanDatePicker.show(this, System.currentTimeMillis(),
+                R.string.trainer_video_date_title, millis -> {
+                    Calendar date = Calendar.getInstance();
+                    date.setTimeInMillis(millis);
+                    boolean added = importing
+                            ? preferences.importTrainerVideoForDate(date, video)
+                            : preferences.addTrainerVideoForDate(date, video.getId());
+                    String label = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date.getTime());
+                    Toast.makeText(this, getString(added ? R.string.trainer_video_added_on_date
+                            : R.string.trainer_video_already_on_date, label), Toast.LENGTH_SHORT).show();
+                    if (importing) {
+                        finishImport(video);
+                    } else if (added) {
+                        renderVideos();
+                    }
+                });
+        videoDatePicker.setOnDismissListener(dialog -> {
+            if (videoDatePicker == dialog) videoDatePicker = null;
+        });
+    }
+
+    private void finishImport(TrainerVideo video) {
+        videoLink.setText("");
         renderVideos();
         if (TrainerVideoRepository.findById(video.getId()) == null) {
             TrainerVideoMedia.loadMetadata(video, enriched -> {

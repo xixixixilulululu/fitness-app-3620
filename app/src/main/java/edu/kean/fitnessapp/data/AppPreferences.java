@@ -146,15 +146,23 @@ public final class AppPreferences {
     }
 
     public boolean addTrainerVideoForToday(String videoId) {
+        return addTrainerVideoForDate(Calendar.getInstance(), videoId);
+    }
+
+    public boolean addTrainerVideoForDate(Calendar date, String videoId) {
         synchronized (TRAINER_VIDEOS_LOCK) {
             if (savedTrainerVideoById(videoId) == null) {
                 return false;
             }
-            return scheduleTrainerVideo(preferences.edit(), videoId);
+            return scheduleTrainerVideo(preferences.edit(), date, videoId);
         }
     }
 
     public boolean importTrainerVideoForToday(TrainerVideo video) {
+        return importTrainerVideoForDate(Calendar.getInstance(), video);
+    }
+
+    public boolean importTrainerVideoForDate(Calendar date, TrainerVideo video) {
         TrainerVideo canonical = TrainerVideoRepository.parseYouTubeLink(video.getUrl());
         if (canonical == null || !canonical.getId().equals(video.getId())) {
             return false;
@@ -169,7 +177,7 @@ public final class AppPreferences {
                 }
                 saveImportedVideoDetails(editor, canonical, video);
             }
-            return scheduleTrainerVideo(editor, id);
+            return scheduleTrainerVideo(editor, date, id);
         }
     }
 
@@ -198,8 +206,8 @@ public final class AppPreferences {
         }
     }
 
-    private boolean scheduleTrainerVideo(SharedPreferences.Editor editor, String videoId) {
-        String key = scheduledTrainerVideosKey(Calendar.getInstance());
+    private boolean scheduleTrainerVideo(SharedPreferences.Editor editor, Calendar date, String videoId) {
+        String key = scheduledTrainerVideosKey(date);
         Set<String> updated = new LinkedHashSet<>(
                 preferences.getStringSet(key, Collections.emptySet()));
         boolean added = updated.add(videoId);

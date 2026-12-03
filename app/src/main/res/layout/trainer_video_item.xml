@@ -43,16 +43,29 @@
             android:layout_marginTop="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
-        <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/trainer_video_watch_button"
+            style="@style/Widget.Fitness.SecondaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
+            android:letterSpacing="0"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
+            android:singleLine="false"
+            android:text="@string/trainer_video_watch"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/trainer_video_watch_button"
-                style="@style/Widget.Fitness.SecondaryButton"
+                android:id="@+id/trainer_video_add_button"
+                style="@style/Widget.Fitness.PrimaryButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
@@ -61,12 +74,12 @@
                 android:paddingStart="@dimen/space_sm"
                 android:paddingEnd="@dimen/space_sm"
                 android:singleLine="false"
-                android:text="@string/trainer_video_watch"
+                android:text="@string/trainer_video_add"
                 android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/trainer_video_add_button"
-                style="@style/Widget.Fitness.PrimaryButton"
+                android:id="@+id/trainer_video_add_date_button"
+                style="@style/Widget.Fitness.SecondaryButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -74,7 +87,7 @@
                 android:paddingStart="@dimen/space_sm"
                 android:paddingEnd="@dimen/space_sm"
                 android:singleLine="false"
-                android:text="@string/trainer_video_add"
+                android:text="@string/trainer_video_add_date"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>

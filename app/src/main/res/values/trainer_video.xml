@@ -4,6 +4,7 @@
     <string name="trainer_video_import_heading">Import a video link</string>
     <string name="trainer_video_link_hint">YouTube video link</string>
     <string name="trainer_video_import_action">Import to today</string>
+    <string name="trainer_video_import_date_description">Choose a date for the imported video</string>
     <string name="trainer_video_invalid_link">Enter a YouTube video link.</string>
     <string name="trainer_video_watch">Watch on YouTube</string>
     <string name="trainer_video_watch_description">Watch %1$s on YouTube</string>
@@ -13,6 +14,11 @@
     <string name="trainer_video_added_description">%1$s was added to today’s plan</string>
     <string name="trainer_video_added_message">Video added to today’s plan.</string>
     <string name="trainer_video_duplicate_message">This video is already in today’s plan.</string>
+    <string name="trainer_video_add_date">Add…</string>
+    <string name="trainer_video_add_date_description">Choose a date for %1$s</string>
+    <string name="trainer_video_date_title">Choose a workout date</string>
+    <string name="trainer_video_added_on_date">Video added to %1$s.</string>
+    <string name="trainer_video_already_on_date">Video is already scheduled for %1$s.</string>
     <string name="trainer_video_open_error">No app can open this YouTube video.</string>
     <string name="trainer_video_source">YouTube</string>
     <string name="trainer_video_creator_duration">%1$s · %2$d min</string>
