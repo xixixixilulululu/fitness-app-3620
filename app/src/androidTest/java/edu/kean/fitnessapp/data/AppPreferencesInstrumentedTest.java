@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -15,9 +16,13 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 
 import edu.kean.fitnessapp.logic.RecommendationEngine;
 import edu.kean.fitnessapp.model.PlanRecommendation;
@@ -85,6 +90,27 @@ public class AppPreferencesInstrumentedTest {
         assertEquals(trainerPlan.getPlanName(), preferences.getActivePlanName());
         assertEquals(trainerPlan.getTrainerName(), preferences.getTrainerName());
         assertEquals(trainerPlan.getDaysPerWeek(), preferences.getDaysPerWeek());
+    }
+
+    @Test
+    public void completedWorkoutAddsOneAvatarDateAndUsesTheLegacyLastDate() {
+        SharedPreferences raw = context.getSharedPreferences(PREFERENCE_FILE, Context.MODE_PRIVATE);
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        Calendar date = Calendar.getInstance();
+        String today = format.format(date.getTime());
+        date.add(Calendar.DAY_OF_YEAR, -1);
+        String yesterday = format.format(date.getTime());
+        raw.edit().putString("last_completed_date", yesterday).commit();
+
+        assertFalse(preferences.completeWorkout());
+        assertEquals(0, preferences.getAvatarTrainingLevel());
+        preferences.saveTrainerPlan(TrainerRepository.getPlans().get(1));
+        assertTrue(preferences.completeWorkout());
+        assertFalse(preferences.completeWorkout());
+
+        assertEquals(new HashSet<>(Arrays.asList(yesterday, today)),
+                raw.getStringSet("avatar_training_completed_dates", Collections.emptySet()));
+        assertEquals(1, new AppPreferences(context).getAvatarTrainingLevel());
     }
 
     @Test

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_avatar_male">Male avatar</string>
+    <string name="workout_avatar_female">Female avatar</string>
+    <string name="arm_exercises_open">Arm muscles</string>
+    <string name="arm_exercises_close">Close arms</string>
+    <string name="leg_exercises_open">Leg muscles</string>
+    <string name="leg_exercises_close">Close legs</string>
+    <string name="arm_muscle_biceps">Biceps</string>
+    <string name="arm_muscle_triceps">Triceps</string>
+    <string name="arm_muscle_forearm">Forearms</string>
+    <string name="leg_muscle_quadriceps">Quadriceps</string>
+    <string name="leg_muscle_hamstrings">Hamstrings</string>
+    <string name="leg_muscle_calves">Calves</string>
+    <string name="avatar_training_start">Visual training progress • Starting shape</string>
+    <string name="avatar_training_week">Visual training progress • Week %1$d of 4</string>
+    <item type="id" name="arm_muscle_biceps" />
+    <item type="id" name="arm_muscle_triceps" />
+    <item type="id" name="arm_muscle_forearm" />
+    <item type="id" name="leg_muscle_quadriceps" />
+    <item type="id" name="leg_muscle_hamstrings" />
+    <item type="id" name="leg_muscle_calves" />
+    <string name="arm_all_equipment">All</string>
+    <string name="arm_equipment_bands">Bands</string>
+    <string name="arm_exercise_add">Add</string>
+    <string name="arm_exercise_add_description">Add %1$s to calendar</string>
+    <string name="arm_exercise_choose_date">Choose a workout date</string>
+    <string name="arm_exercise_added">Exercise added to your calendar.</string>
+    <string name="arm_exercise_already_added">That exercise is already scheduled for this date.</string>
+    <string name="my_plan_calendar_exercises_title">Scheduled exercises</string>
+    <string name="my_plan_calendar_exercises_summary">Your exercises and video workouts by date.</string>
+</resources>

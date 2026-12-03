@@ -44,12 +44,14 @@ final class TrainerVideoMedia {
 
     private TrainerVideoMedia() { }
 
-    static void open(Context context, TrainerVideo video) {
+    static boolean open(Context context, TrainerVideo video) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(video.getUrl()));
         try {
             context.startActivity(intent);
+            return true;
         } catch (ActivityNotFoundException error) {
             Toast.makeText(context, R.string.trainer_video_open_error, Toast.LENGTH_SHORT).show();
+            return false;
         }
     }
 

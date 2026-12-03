@@ -61,6 +61,37 @@
                     android:text="@string/workout_avatar_instruction"
                     android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/workout_avatar_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    app:chipSpacingHorizontal="@dimen/space_xs"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_male"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/workout_avatar_male" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_female"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/workout_avatar_female" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:id="@+id/avatar_training_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/workout_avatar_height"
@@ -110,6 +141,42 @@
                         android:text="@string/focus_lower_body"
                         app:chipIcon="@drawable/ic_walk" />
                 </com.google.android.material.chip.ChipGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/arm_exercises_button"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/arm_exercises_open"
+                        android:textAllCaps="false"
+                        android:textColor="@color/color_primary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/leg_exercises_button"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/leg_exercises_open"
+                        android:textAllCaps="false"
+                        android:textColor="@color/color_primary" />
+                </LinearLayout>
+
+                <edu.kean.fitnessapp.ui.plan.MuscleExercisePicker
+                    android:id="@+id/muscle_exercise_picker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/build_plan_button"

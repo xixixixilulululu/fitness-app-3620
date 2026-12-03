@@ -62,8 +62,7 @@
                     android:contentDescription="@string/my_plan_calendar_next_week"
                     android:padding="@dimen/space_lg"
                     android:scaleType="fitCenter"
-                    android:scaleX="-1"
-                    android:src="@drawable/ic_my_plan_calendar_chevron" />
+                    android:src="@drawable/ic_my_plan_calendar_chevron_next" />
             </LinearLayout>
 
             <LinearLayout
@@ -103,18 +102,47 @@
                     android:layout_marginTop="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
 
-                <TextView
-                    android:id="@+id/my_plan_calendar_duration"
+                <LinearLayout
+                    android:id="@+id/my_plan_calendar_workout_sessions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Fitness.Metadata"
-                    android:textSize="13sp" />
+                    android:orientation="vertical" />
 
                 <LinearLayout
                     android:id="@+id/my_plan_calendar_video_sessions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <LinearLayout
+                    android:id="@+id/my_plan_calendar_music_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/music_title"
+                        android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+
+                    <TextView
+                        android:id="@+id/my_plan_calendar_music_duration"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.Fitness.Metadata"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/my_plan_calendar_music_sessions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

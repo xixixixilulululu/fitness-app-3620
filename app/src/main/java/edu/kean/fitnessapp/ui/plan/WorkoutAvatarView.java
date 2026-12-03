@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import edu.kean.fitnessapp.R;
+import edu.kean.fitnessapp.model.PlanExercise;
 import edu.kean.fitnessapp.model.PlanSelection;
 
 /** A small, locally rendered 3D model for choosing the part of the body to train. */
@@ -32,10 +33,23 @@ public final class WorkoutAvatarView extends View {
         void onFocusSelected(String focus);
     }
 
+    public enum AvatarStyle { MALE, FEMALE }
+
     private static final int NO_FOCUS = 0;
     private static final int UPPER_BODY = 1;
     private static final int CORE = 2;
     private static final int LOWER_BODY = 3;
+    private static final int ARM = 4;
+    private static final int ARM_BICEPS = 5;
+    private static final int ARM_TRICEPS = 6;
+    private static final int ARM_FOREARM = 7;
+    private static final int LEG = 8;
+    private static final int LEG_QUADRICEPS = 9;
+    private static final int LEG_HAMSTRINGS = 10;
+    private static final int LEG_CALVES = 11;
+    // The renderer splits these bands into separate front and back muscle regions.
+    private static final int UPPER_ARM = 12;
+    private static final int THIGH = 13;
     private static final int SHIRT = 0;
     private static final int JOGGERS = 1;
     private static final int SKIN = 2;
@@ -45,8 +59,10 @@ public final class WorkoutAvatarView extends View {
     private static final int TRIM = 6;
     private static final int SHOE = 7;
     private static final int SOLE = 8;
+    private static final int FEMALE_SHIRT_COLOR = 0xfff0b7c3;
 
     private static final float DEFAULT_ROTATION = -18f;
+    private static final int MAX_TRAINING_LEVEL = 4;
     private static final float MODEL_HEIGHT = 2.73f;
     private static final float MAX_RENDER_EDGE = 640f;
     private static final float CAMERA_SIN = 0.13917f;
@@ -77,9 +93,14 @@ public final class WorkoutAvatarView extends View {
     private float heightScale = 1f;
     private float widthScale = 1f;
     private float rotationDegrees = DEFAULT_ROTATION;
+    private AvatarStyle avatarStyle = AvatarStyle.MALE;
+    private int trainingLevel;
+    private int highlightedMuscleRegion;
     private int selectedRegion;
     private int clickedRegion;
     private OnFocusSelectedListener listener;
+    private Runnable armSelectedListener;
+    private Runnable legSelectedListener;
 
     private float touchDownX;
     private float touchDownY;
@@ -142,6 +163,60 @@ public final class WorkoutAvatarView extends View {
 
     public void setOnFocusSelectedListener(@Nullable OnFocusSelectedListener listener) {
         this.listener = listener;
+    }
+
+    public void setAvatarStyle(AvatarStyle style) {
+        if (style == null || style == avatarStyle) return;
+        avatarStyle = style;
+        buildModel();
+        refreshFrame();
+    }
+
+    /** Training levels change clothing contours for the avatar's visual rewards. */
+    public void setTrainingLevel(int level) {
+        int boundedLevel = Math.max(0, Math.min(MAX_TRAINING_LEVEL, level));
+        if (boundedLevel == trainingLevel) return;
+        trainingLevel = boundedLevel;
+        buildModel();
+        refreshFrame();
+    }
+
+    public void setHighlightedMuscle(@Nullable PlanExercise.Muscle muscle) {
+        int region = NO_FOCUS;
+        if (muscle != null) {
+            switch (muscle) {
+                case BICEPS:
+                    region = ARM_BICEPS;
+                    break;
+                case TRICEPS:
+                    region = ARM_TRICEPS;
+                    break;
+                case FOREARM:
+                    region = ARM_FOREARM;
+                    break;
+                case QUADRICEPS:
+                    region = LEG_QUADRICEPS;
+                    break;
+                case HAMSTRINGS:
+                    region = LEG_HAMSTRINGS;
+                    break;
+                case CALVES:
+                    region = LEG_CALVES;
+                    break;
+            }
+        }
+        if (highlightedMuscleRegion != region) {
+            highlightedMuscleRegion = region;
+            refreshFrame();
+        }
+    }
+
+    public void setOnArmSelectedListener(@Nullable Runnable listener) {
+        armSelectedListener = listener;
+    }
+
+    public void setOnLegSelectedListener(@Nullable Runnable listener) {
+        legSelectedListener = listener;
     }
 
     public float getRotationDegrees() {
@@ -257,17 +332,26 @@ public final class WorkoutAvatarView extends View {
         boolean handled = super.performClick();
         int region = clickedRegion;
         clickedRegion = NO_FOCUS;
+        int bodyFocus = bodyFocusFor(region);
         if (listener != null && region != NO_FOCUS) {
             String focus;
-            if (region == UPPER_BODY) {
+            if (bodyFocus == UPPER_BODY) {
                 focus = PlanSelection.FOCUS_UPPER_BODY;
-            } else if (region == CORE) {
+            } else if (bodyFocus == CORE) {
                 focus = PlanSelection.FOCUS_CORE;
             } else {
                 focus = PlanSelection.FOCUS_LOWER_BODY;
             }
             listener.onFocusSelected(focus);
-            return true;
+            handled = true;
+        }
+        if (region >= ARM && region <= ARM_FOREARM && armSelectedListener != null) {
+            armSelectedListener.run();
+            handled = true;
+        }
+        if (region >= LEG && region <= LEG_CALVES && legSelectedListener != null) {
+            legSelectedListener.run();
+            handled = true;
         }
         return handled;
     }
@@ -341,26 +425,55 @@ public final class WorkoutAvatarView extends View {
         Vertex[] vertices = part.vertices;
         for (int band = 0; band < part.bandRegions.length; band++) {
             int region = part.bandRegions[band];
-            int color = colorFor(part.material, region);
+            int frontRegion = region;
+            int backRegion = region;
+            if (region == UPPER_ARM) {
+                frontRegion = ARM_BICEPS;
+                backRegion = ARM_TRICEPS;
+            } else if (region == THIGH) {
+                frontRegion = LEG_QUADRICEPS;
+                backRegion = LEG_HAMSTRINGS;
+            }
+            int frontColor = colorFor(part.material, frontRegion);
+            int backColor = frontRegion == backRegion
+                    ? frontColor : colorFor(part.material, backRegion);
             int bottom = band * part.sectors;
             int top = bottom + part.sectors;
             for (int i = 0; i < part.sectors; i++) {
                 int next = (i + 1) % part.sectors;
+                // Angular zero is the front of the mesh, independent of the viewing angle.
+                boolean front = i < part.sectors / 4 || i >= 3 * part.sectors / 4;
+                int surfaceRegion = front ? frontRegion : backRegion;
+                int surfaceColor = front ? frontColor : backColor;
                 rasterize(vertices[bottom + i], vertices[bottom + next], vertices[top + i],
-                        region, color);
+                        surfaceRegion, surfaceColor);
                 rasterize(vertices[top + i], vertices[bottom + next], vertices[top + next],
-                        region, color);
+                        surfaceRegion, surfaceColor);
             }
         }
     }
 
     private int colorFor(int material, int region) {
-        int color = materialColors[material];
-        if (region != NO_FOCUS && region == selectedRegion) {
+        int color = material == SHIRT && avatarStyle == AvatarStyle.FEMALE
+                ? FEMALE_SHIRT_COLOR : materialColors[material];
+        int focus = bodyFocusFor(region);
+        int highlightedFocus = bodyFocusFor(highlightedMuscleRegion);
+        boolean muscleInFocus = highlightedFocus != NO_FOCUS
+                && (selectedRegion == NO_FOCUS || highlightedFocus == selectedRegion);
+        if (muscleInFocus && region == highlightedMuscleRegion) {
+            return ColorUtils.blendARGB(color, highlightColor, 0.91f);
+        }
+        if (!muscleInFocus && focus != NO_FOCUS && focus == selectedRegion) {
             float amount = material == SKIN || material == TRIM || material == SOLE ? 0.22f : 0.80f;
             return ColorUtils.blendARGB(color, highlightColor, amount);
         }
         return color;
+    }
+
+    private static int bodyFocusFor(int region) {
+        if (region >= ARM && region <= ARM_FOREARM) return UPPER_BODY;
+        if (region >= LEG && region <= LEG_CALVES) return LOWER_BODY;
+        return region;
     }
 
     /** The closest triangle determines both the screen color and the tap target. */
@@ -410,12 +523,15 @@ public final class WorkoutAvatarView extends View {
     }
 
     private void buildModel() {
+        model.clear();
+        boolean female = avatarStyle == AvatarStyle.FEMALE;
+        float definition = trainingLevel / (float) MAX_TRAINING_LEVEL;
         // Rings are (center x, height, center z, horizontal radius, depth radius).
         float[][] hips = {
                 {0f, 1.13f, 0.01f, 0.03f, 0.04f},
                 {0f, 1.18f, 0.00f, 0.24f, 0.18f},
-                {0f, 1.27f, 0.00f, 0.34f, 0.235f},
-                {0f, 1.40f, 0.015f, 0.32f, 0.223f},
+                {0f, 1.27f, 0.00f, female ? 0.357f : 0.340f, 0.235f},
+                {0f, 1.40f, 0.015f, female ? 0.322f : 0.320f, 0.223f},
                 {0f, 1.42f, 0.015f, 0.24f, 0.18f},
         };
         addPart(hips, 36, 1f, JOGGERS, LOWER_BODY);
@@ -423,12 +539,15 @@ public final class WorkoutAvatarView extends View {
                 {0f, 1.34f, 0.008f, 0.312f, 0.219f},
                 {0f, 1.36f, 0.008f, 0.340f, 0.238f},
                 {0f, 1.42f, 0.015f, 0.327f, 0.231f},
-                {0f, 1.55f, 0.015f, 0.305f, 0.213f},
-                {0f, 1.69f, 0.01f, 0.33f, 0.219f},
-                {0f, 1.80f, 0.01f, 0.375f, 0.248f},
-                {0f, 1.94f, 0f, 0.403f, 0.249f},
-                {0f, 2.07f, 0f, 0.383f, 0.215f},
-                {0f, 2.135f, 0f, 0.271f, 0.157f},
+                {0f, 1.55f, 0.015f, female ? 0.284f : 0.305f, 0.213f},
+                {0f, 1.69f, 0.01f, female ? 0.302f : 0.330f, 0.219f},
+                {0f, 1.80f, 0.01f, (female ? 0.348f : 0.375f) + 0.021f * definition,
+                        0.248f + 0.013f * definition},
+                {0f, 1.94f, 0f, (female ? 0.369f : 0.403f) + 0.053f * definition,
+                        0.249f + 0.024f * definition},
+                {0f, 2.07f, 0f, (female ? 0.347f : 0.383f) + 0.051f * definition,
+                        0.215f + 0.017f * definition},
+                {0f, 2.135f, 0f, 0.271f + 0.022f * definition, 0.157f},
                 {0f, 2.170f, 0.005f, 0.124f, 0.113f},
                 {0f, 2.178f, 0.005f, 0.107f, 0.098f},
         };
@@ -442,59 +561,82 @@ public final class WorkoutAvatarView extends View {
                 {0f, 2.166f, 0.005f, 0.136f, 0.120f},
                 {0f, 2.179f, 0.005f, 0.121f, 0.103f}
         }, 32, 1f, TRIM, UPPER_BODY);
-        addEllipsoid(0.147f, 1.978f, 0.220f, 0.037f, 0.010f, 0.012f,
+        addEllipsoid(0.147f, 1.978f, 0.220f + 0.024f * definition, 0.037f, 0.010f, 0.012f,
                 1f, TRIM, UPPER_BODY);
         addEllipsoid(0f, 2.168f, 0.005f, 0.111f, 0.133f, 0.100f,
                 0.29f, SKIN, NO_FOCUS);
-        addHead();
+        addHead(female);
 
         for (int side : new int[]{-1, 1}) {
             float s = side;
             float[][] arm = {
                     {s * 0.556f, 1.326f, 0.049f, 0.052f, 0.06f},
-                    {s * 0.552f, 1.421f, 0.041f, 0.060f, 0.068f},
-                    {s * 0.534f, 1.56f, 0.017f, 0.076f, 0.084f},
-                    {s * 0.518f, 1.648f, 0.007f, 0.080f, 0.085f},
-                    {s * 0.494f, 1.744f, 0f, 0.089f, 0.094f},
+                    {s * 0.552f, 1.421f, 0.041f, 0.060f + 0.007f * definition,
+                            0.068f + 0.005f * definition},
+                    {s * 0.534f, 1.56f, 0.017f, 0.076f + 0.028f * definition,
+                            0.084f + 0.019f * definition},
+                    {s * 0.518f, 1.648f, 0.007f, 0.080f + 0.023f * definition,
+                            0.085f + 0.018f * definition},
+                    {s * 0.494f, 1.744f, 0f, 0.089f + 0.012f * definition,
+                            0.094f + 0.013f * definition},
             };
-            addPart(arm, 28, 0.96f, SKIN, UPPER_BODY);
+            addPart(arm, 28, 0.96f, SKIN, ARM_FOREARM);
             float[][] sleeve = {
-                    {s * 0.500f, 1.715f, 0.002f, 0.096f, 0.103f},
-                    {s * 0.492f, 1.747f, 0f, 0.101f, 0.107f},
-                    {s * 0.459f, 1.836f, 0f, 0.121f, 0.122f},
-                    {s * 0.389f, 1.952f, 0f, 0.133f, 0.138f},
-                    {s * 0.368f, 2.043f, 0f, 0.095f, 0.104f},
-                    {s * 0.349f, 2.077f, 0f, 0.006f, 0.006f},
+                    {s * 0.500f, 1.715f, 0.002f, 0.096f + 0.013f * definition,
+                            0.103f + 0.011f * definition},
+                    {s * 0.492f, 1.747f, 0f, 0.101f + 0.025f * definition,
+                            0.107f + 0.019f * definition},
+                    {s * (0.459f + 0.008f * definition), 1.836f, 0f, 0.121f + 0.052f * definition,
+                            0.122f + 0.047f * definition},
+                    {s * (0.389f + 0.014f * definition), 1.952f, 0f, 0.133f + 0.062f * definition,
+                            0.138f + 0.056f * definition},
+                    {s * (0.368f + 0.023f * definition), 2.043f, 0f, 0.095f + 0.045f * definition,
+                            0.104f + 0.040f * definition},
+                    {s * (0.349f + 0.026f * definition), 2.077f, 0f, 0.006f, 0.006f},
             };
-            addPart(sleeve, 28, 0.96f, SHIRT, UPPER_BODY);
+            model.add(new Part(sleeve, 28, 0.96f, SHIRT, new int[]{
+                    ARM, UPPER_ARM, UPPER_ARM, UPPER_ARM, ARM
+            }));
             addPart(new float[][]{
-                    {s * 0.500f, 1.712f, 0.002f, 0.091f, 0.098f},
-                    {s * 0.499f, 1.719f, 0.002f, 0.098f, 0.105f},
-                    {s * 0.495f, 1.731f, 0.001f, 0.101f, 0.107f}
-            }, 28, 0.96f, TRIM, UPPER_BODY);
+                    {s * 0.500f, 1.712f, 0.002f, 0.091f + 0.013f * definition,
+                            0.098f + 0.011f * definition},
+                    {s * 0.499f, 1.719f, 0.002f, 0.098f + 0.018f * definition,
+                            0.105f + 0.014f * definition},
+                    {s * 0.495f, 1.731f, 0.001f, 0.101f + 0.020f * definition,
+                            0.107f + 0.016f * definition}
+            }, 28, 0.96f, TRIM, ARM);
             addEllipsoid(s * 0.556f, 1.306f, 0.051f, 0.062f, 0.085f, 0.063f,
-                    0.96f, SKIN, UPPER_BODY);
+                    0.96f, SKIN, ARM);
             addEllipsoid(s * 0.511f, 1.319f, 0.079f, 0.028f, 0.049f, 0.031f,
-                    0.96f, SKIN, UPPER_BODY);
+                    0.96f, SKIN, ARM);
 
             float[][] leg = {
                     {s * 0.249f, 0.151f, 0.003f, 0.073f, 0.083f},
                     {s * 0.248f, 0.204f, 0.003f, 0.081f, 0.088f},
-                    {s * 0.243f, 0.265f, 0f, 0.084f, 0.090f},
-                    {s * 0.231f, 0.435f, -0.014f, 0.101f, 0.109f},
-                    {s * 0.214f, 0.606f, 0.008f, 0.097f, 0.111f},
-                    {s * 0.197f, 0.751f, 0.016f, 0.119f, 0.135f},
-                    {s * 0.174f, 0.924f, 0.01f, 0.148f, 0.165f},
-                    {s * 0.151f, 1.088f, 0.006f, 0.162f, 0.189f},
-                    {s * 0.137f, 1.257f, 0.003f, 0.145f, 0.162f},
+                    {s * 0.243f, 0.265f, -0.005f * definition, 0.084f + 0.010f * definition,
+                            0.090f + 0.013f * definition},
+                    {s * 0.231f, 0.435f, -0.014f - 0.019f * definition, 0.101f + 0.037f * definition,
+                            0.109f + 0.043f * definition},
+                    {s * 0.214f, 0.606f, 0.008f, 0.097f + 0.009f * definition,
+                            0.111f + 0.010f * definition},
+                    {s * (0.197f + 0.005f * definition), 0.751f, 0.016f, 0.119f + 0.023f * definition,
+                            0.135f + 0.030f * definition},
+                    {s * (0.174f + 0.010f * definition), 0.924f, 0.01f, 0.148f + 0.041f * definition,
+                            0.165f + 0.053f * definition},
+                    {s * (0.151f + 0.013f * definition), 1.088f, 0.006f, 0.162f + 0.047f * definition,
+                            0.189f + 0.051f * definition},
+                    {s * (0.137f + 0.008f * definition), 1.257f, 0.003f, 0.145f + 0.027f * definition,
+                            0.162f + 0.030f * definition},
                     {s * 0.130f, 1.30f, 0f, 0.025f, 0.025f},
             };
-            addPart(leg, 32, 1f, JOGGERS, LOWER_BODY);
+            model.add(new Part(leg, 32, 1f, JOGGERS, new int[]{
+                    LEG, LEG, LEG_CALVES, LEG_CALVES, THIGH, THIGH, THIGH, THIGH, THIGH
+            }));
             addShoe(s);
         }
     }
 
-    private void addHead() {
+    private void addHead(boolean female) {
         addPart(new float[][]{
                 {0f, 2.191f, 0.047f, 0.044f, 0.044f},
                 {0f, 2.214f, 0.045f, 0.098f, 0.093f},
@@ -506,12 +648,16 @@ public final class WorkoutAvatarView extends View {
                 {0f, 2.613f, 0.007f, 0.128f, 0.117f},
                 {0f, 2.645f, 0.003f, 0.003f, 0.003f},
         }, 40, 0.24f, SKIN, NO_FOCUS);
-        addEllipsoid(0f, 2.473f, -0.089f, 0.209f, 0.188f, 0.14f,
-                0.24f, HAIR, NO_FOCUS);
-        addEllipsoid(-0.035f, 2.585f, 0.009f, 0.209f, 0.139f, 0.194f,
-                0.24f, HAIR, NO_FOCUS);
-        addEllipsoid(0.101f, 2.562f, 0.036f, 0.119f, 0.095f, 0.144f,
-                0.24f, HAIR, NO_FOCUS);
+        if (female) {
+            addTiedBackHair();
+        } else {
+            addEllipsoid(0f, 2.473f, -0.089f, 0.209f, 0.188f, 0.14f,
+                    0.24f, HAIR, NO_FOCUS);
+            addEllipsoid(-0.035f, 2.585f, 0.009f, 0.209f, 0.139f, 0.194f,
+                    0.24f, HAIR, NO_FOCUS);
+            addEllipsoid(0.101f, 2.562f, 0.036f, 0.119f, 0.095f, 0.144f,
+                    0.24f, HAIR, NO_FOCUS);
+        }
         for (int side : new int[]{-1, 1}) {
             float s = side;
             addEllipsoid(s * 0.200f, 2.378f, 0.023f, 0.034f, 0.053f, 0.038f,
@@ -525,6 +671,33 @@ public final class WorkoutAvatarView extends View {
                 0.24f, SKIN, NO_FOCUS);
         addEllipsoid(0f, 2.336f, 0.200f, 0.031f, 0.007f, 0.009f,
                 0.24f, LIP, NO_FOCUS);
+    }
+
+    private void addTiedBackHair() {
+        addEllipsoid(0f, 2.466f, -0.071f, 0.219f, 0.206f, 0.169f,
+                0.24f, HAIR, NO_FOCUS);
+        addEllipsoid(-0.012f, 2.581f, 0.007f, 0.219f, 0.151f, 0.191f,
+                0.24f, HAIR, NO_FOCUS);
+        addPart(new float[][]{
+                {-0.190f, 2.411f, 0.105f, 0.010f, 0.007f},
+                {-0.176f, 2.468f, 0.123f, 0.043f, 0.032f},
+                {-0.141f, 2.534f, 0.132f, 0.067f, 0.058f},
+                {-0.080f, 2.590f, 0.126f, 0.075f, 0.060f},
+                {-0.008f, 2.640f, 0.077f, 0.073f, 0.050f},
+                {0.015f, 2.676f, 0.058f, 0.005f, 0.006f}
+        }, 28, 0.24f, HAIR, NO_FOCUS);
+        addEllipsoid(0.100f, 2.544f, -0.202f, 0.065f, 0.060f, 0.070f,
+                0.24f, TRIM, NO_FOCUS);
+        addPart(new float[][]{
+                {0.231f, 2.106f, -0.271f, 0.007f, 0.009f},
+                {0.242f, 2.168f, -0.279f, 0.048f, 0.035f},
+                {0.244f, 2.255f, -0.296f, 0.077f, 0.053f},
+                {0.225f, 2.355f, -0.300f, 0.092f, 0.063f},
+                {0.187f, 2.448f, -0.281f, 0.093f, 0.063f},
+                {0.133f, 2.523f, -0.247f, 0.074f, 0.058f},
+                {0.103f, 2.562f, -0.228f, 0.032f, 0.029f},
+                {0.099f, 2.570f, -0.221f, 0.005f, 0.005f}
+        }, 32, 0.24f, HAIR, NO_FOCUS);
     }
 
     private void addShoe(float side) {

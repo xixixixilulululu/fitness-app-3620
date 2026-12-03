@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import edu.kean.fitnessapp.logic.AvatarTrainingProgress;
 import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.model.TrainerPlan;
@@ -48,11 +49,13 @@ public final class AppPreferences {
     private static final String KEY_POINTS = "reward_points";
     private static final String KEY_STREAK = "streak_days";
     private static final String KEY_LAST_COMPLETED = "last_completed_date";
+    private static final String KEY_AVATAR_COMPLETION_DATES = "avatar_training_completed_dates";
     private static final String KEY_TRAINER_VIDEOS_PREFIX = "trainer_videos_on_";
     private static final String KEY_IMPORTED_VIDEO_IDS = "imported_trainer_video_ids";
     private static final String KEY_IMPORTED_VIDEO_TITLE_PREFIX = "imported_trainer_video_title_";
     private static final String KEY_IMPORTED_VIDEO_CREATOR_PREFIX = "imported_trainer_video_creator_";
     private static final Object TRAINER_VIDEOS_LOCK = new Object();
+    private static final Object WORKOUT_COMPLETION_LOCK = new Object();
 
     private final SharedPreferences preferences;
 
@@ -300,25 +303,41 @@ public final class AppPreferences {
         return today().equals(preferences.getString(KEY_LAST_COMPLETED, ""));
     }
 
+    public int getAvatarTrainingLevel() {
+        String lastCompleted = preferences.getString(KEY_LAST_COMPLETED, "");
+        return AvatarTrainingProgress.levelOn(today(), workoutCompletionDates(lastCompleted));
+    }
+
+    private Set<String> workoutCompletionDates(String lastCompleted) {
+        Set<String> dates = preferences.getStringSet(KEY_AVATAR_COMPLETION_DATES, Collections.emptySet());
+        return dates.isEmpty() && !lastCompleted.isEmpty() ? Collections.singleton(lastCompleted) : dates;
+    }
+
     public boolean completeWorkout() {
-        if (!hasActivePlan() || hasCompletedToday()) {
-            return false;
+        synchronized (WORKOUT_COMPLETION_LOCK) {
+            String completedDate = today();
+            String previousDate = preferences.getString(KEY_LAST_COMPLETED, "");
+            if (!hasActivePlan() || completedDate.equals(previousDate)) {
+                return false;
+            }
+
+            int nextStreak = isYesterday(previousDate) ? getStreakDays() + 1 : 1;
+            int weeklyCompleted = getWeeklyCompletedWorkouts();
+            Set<String> completionDates = new LinkedHashSet<>(workoutCompletionDates(previousDate));
+            completionDates.add(completedDate);
+
+            preferences.edit()
+                    .putInt(KEY_COMPLETED, getCompletedWorkouts() + 1)
+                    .putInt(KEY_WEEKLY_COMPLETED, weeklyCompleted + 1)
+                    .putString(KEY_WEEK_START, currentWeekStart())
+                    .putInt(KEY_POINTS, getRewardPoints() + 10)
+                    .putInt(KEY_STREAK, nextStreak)
+                    .putInt(KEY_CURRENT_WORKOUT, getCurrentWorkoutIndex() + 1)
+                    .putString(KEY_LAST_COMPLETED, completedDate)
+                    .putStringSet(KEY_AVATAR_COMPLETION_DATES, completionDates)
+                    .apply();
+            return true;
         }
-
-        String previousDate = preferences.getString(KEY_LAST_COMPLETED, "");
-        int nextStreak = isYesterday(previousDate) ? getStreakDays() + 1 : 1;
-        int weeklyCompleted = getWeeklyCompletedWorkouts();
-
-        preferences.edit()
-                .putInt(KEY_COMPLETED, getCompletedWorkouts() + 1)
-                .putInt(KEY_WEEKLY_COMPLETED, weeklyCompleted + 1)
-                .putString(KEY_WEEK_START, currentWeekStart())
-                .putInt(KEY_POINTS, getRewardPoints() + 10)
-                .putInt(KEY_STREAK, nextStreak)
-                .putInt(KEY_CURRENT_WORKOUT, getCurrentWorkoutIndex() + 1)
-                .putString(KEY_LAST_COMPLETED, today())
-                .apply();
-        return true;
     }
 
     private void ensureCurrentWeek() {

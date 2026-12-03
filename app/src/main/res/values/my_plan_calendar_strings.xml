@@ -10,7 +10,20 @@
     <string name="my_plan_calendar_rest_day">Rest day</string>
     <string name="my_plan_calendar_no_workout">No workout scheduled</string>
     <string name="my_plan_calendar_duration">%1$d min</string>
+    <string name="my_plan_calendar_added_exercise">Added exercise</string>
+    <string name="my_plan_calendar_moved_detail">%1$s • Moved from %2$s</string>
+    <string name="my_plan_calendar_move">Move</string>
+    <string name="my_plan_calendar_move_accessibility">Move %1$s to another date</string>
+    <string name="my_plan_calendar_move_title">Move to another date</string>
+    <string name="my_plan_calendar_move_same_day">Choose a different day.</string>
+    <string name="my_plan_calendar_move_duplicate">This exercise is already scheduled that day.</string>
+    <string name="my_plan_calendar_move_unavailable">This workout is no longer on the selected date.</string>
+    <string name="my_plan_calendar_move_success">Moved to %1$s.</string>
     <string name="my_plan_calendar_video_detail">%1$s • %2$d min</string>
     <string name="my_plan_calendar_videos_only_title">Video workouts</string>
     <string name="my_plan_calendar_videos_only_summary">Your follow-along workouts by date.</string>
+    <string name="my_plan_calendar_music_bpm">%1$d BPM</string>
+    <string name="my_plan_calendar_music_creator">%1$s • YouTube</string>
+    <string name="my_plan_calendar_music_logged_time">Time logged • %1$s</string>
+    <string name="my_plan_calendar_open_music_accessibility">Open %1$s in Workout Music, %2$s</string>
 </resources>

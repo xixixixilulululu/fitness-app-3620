@@ -1,6 +1,7 @@
 package edu.kean.fitnessapp.ui;
 
 import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
@@ -9,6 +10,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 
 import android.app.Activity;
 import android.content.Context;
@@ -60,6 +62,8 @@ public class CompletePlanFlowInstrumentedTest {
                 .perform(scrollTo())
                 .check(matches(withText(R.string.my_plan_calendar_no_workout)));
         onView(withId(R.id.my_plan_calendar_next)).perform(scrollTo(), click());
+        onView(withId(R.id.my_plan_calendar_week))
+                .check(matches(not(withText(R.string.my_plan_calendar_this_week))));
         onView(withId(R.id.my_plan_calendar_workout))
                 .perform(scrollTo())
                 .check(matches(withText(R.string.my_plan_calendar_no_workout)));
@@ -137,6 +141,8 @@ public class CompletePlanFlowInstrumentedTest {
         onView(withId(R.id.music_button)).perform(scrollTo(), click());
         onView(withId(R.id.music_energy_badge))
                 .check(matches(withText(R.string.music_recommended_badge)));
+        onView(withId(R.id.add_energy_music)).perform(scrollTo(), click());
+        onView(withId(R.id.add_energy_music)).check(matches(withText(R.string.music_added_today)));
 
         onView(withId(R.id.play_energy_button)).perform(scrollTo(), click());
         onView(withId(R.id.music_status))
@@ -144,13 +150,20 @@ public class CompletePlanFlowInstrumentedTest {
         onView(withId(R.id.play_energy_button)).perform(click());
         onView(withId(R.id.play_energy_button)).check(matches(withText(R.string.play)));
 
-        onView(withId(R.id.stop_music_button)).perform(scrollTo(), click());
+        onView(withId(R.id.stop_music_button)).perform(click());
         onView(withId(R.id.music_status))
                 .check(matches(withText("Selected: Brain Dance • Playback stopped")));
+        pressBack();
+        onView(withId(R.id.my_plan_calendar_music_title)).perform(scrollTo())
+                .check(matches(withText("Brain Dance")));
     }
 
     private void clearPreferences() {
         context.getSharedPreferences(PREFERENCE_FILE, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .commit();
+        context.getSharedPreferences("fitness_music_plan", Context.MODE_PRIVATE)
                 .edit()
                 .clear()
                 .commit();
