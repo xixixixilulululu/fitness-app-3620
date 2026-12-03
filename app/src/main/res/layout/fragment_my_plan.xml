@@ -83,6 +83,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/workout_avatar_female" />
+
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
@@ -107,6 +108,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         app:christmasDecoration="avatarStage" />
+
                 </FrameLayout>
 
                 <com.google.android.material.chip.ChipGroup
@@ -140,6 +142,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/focus_lower_body"
                         app:chipIcon="@drawable/ic_walk" />
+
                 </com.google.android.material.chip.ChipGroup>
 
                 <LinearLayout
@@ -169,6 +172,7 @@
                         android:text="@string/leg_exercises_open"
                         android:textAllCaps="false"
                         android:textColor="@color/color_primary" />
+
                 </LinearLayout>
 
                 <edu.kean.fitnessapp.ui.plan.MuscleExercisePicker
@@ -195,6 +199,7 @@
                     android:text="@string/workout_avatar_edit_measurements"
                     android:textAllCaps="false"
                     android:textColor="@color/color_primary" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -237,11 +242,25 @@
                     android:text="@string/no_active_plan_detail"
                     android:textAppearance="@style/TextAppearance.Fitness.Body" />
 
+                <!-- Exercise Tracker branch:
+                     Keep the Edit Current Plan button. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_plan_button"
+                    style="@style/Widget.Fitness.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/edit_current_plan"
+                    android:visibility="gone" />
+
+                <!-- Main branch:
+                     Preserve the workout calendar. -->
                 <edu.kean.fitnessapp.ui.plan.MyPlanCalendarView
                     android:id="@+id/my_plan_calendar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -302,6 +321,7 @@
                             android:text="@string/featured_trainer_detail"
                             android:textAppearance="@style/TextAppearance.Fitness.Metadata"
                             android:textSize="13sp" />
+
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -320,6 +340,7 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/trainer_card_text"
                         app:layout_constraintVertical_bias="1" />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -379,6 +400,7 @@
                             android:layout_marginTop="@dimen/space_md"
                             android:textAppearance="@style/TextAppearance.Fitness.Body"
                             android:visibility="gone" />
+
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -397,8 +419,11 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/music_card_text"
                         app:layout_constraintVertical_bias="1" />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
+
     </LinearLayout>
 </ScrollView>

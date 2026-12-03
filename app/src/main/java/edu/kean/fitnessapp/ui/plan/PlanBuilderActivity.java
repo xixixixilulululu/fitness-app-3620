@@ -30,6 +30,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import edu.kean.fitnessapp.R;
+import edu.kean.fitnessapp.data.AppPreferences;
+import edu.kean.fitnessapp.data.ProfilePreferences;
 import edu.kean.fitnessapp.logic.PlanInputValidator;
 import edu.kean.fitnessapp.logic.RecommendationEngine;
 import edu.kean.fitnessapp.model.PlanRecommendation;
@@ -38,6 +40,7 @@ import edu.kean.fitnessapp.model.PlanSelection;
 public class PlanBuilderActivity extends AppCompatActivity {
     public static final String EXTRA_INITIAL_FOCUS = "extra_initial_focus";
     public static final String EXTRA_SELECTION = "extra_plan_selection";
+    public static final String EXTRA_EDIT_ACTIVE_PLAN = "extra_edit_active_plan";
     public static final String EXTRA_RECOMMENDATION = "extra_plan_recommendation";
     private static final String STATE_STEP = "current_step";
     private static final int[] CHECKED = {android.R.attr.state_checked};
@@ -53,6 +56,7 @@ public class PlanBuilderActivity extends AppCompatActivity {
     private MaterialButton continueButton;
     private ScrollView scrollView;
     private boolean updatingEquipment;
+    private boolean editExistingPlan;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -72,6 +76,19 @@ public class PlanBuilderActivity extends AppCompatActivity {
         styleSectionHeadings();
         stylePlanOptions();
         setupEquipmentRules();
+        editExistingPlan = getIntent().getBooleanExtra(EXTRA_EDIT_ACTIVE_PLAN, false);
+        if (savedInstanceState == null) {
+            PlanSelection savedPlan = editExistingPlan
+                    ? new AppPreferences(this).getSavedPersonalPlanSelection() : null;
+            if (savedPlan != null) {
+                fillSavedAnswers(savedPlan);
+            } else {
+                editExistingPlan = false;
+                preselectGoalFromProfile();
+            }
+        }
+        ((TextView) findViewById(R.id.builder_title)).setText(editExistingPlan
+                ? R.string.edit_current_plan : R.string.build_your_plan);
 
         if (savedInstanceState != null) {
             currentStep = savedInstanceState.getInt(STATE_STEP, 0);
@@ -134,6 +151,7 @@ public class PlanBuilderActivity extends AppCompatActivity {
         Intent intent = new Intent(this, RecommendationActivity.class);
         intent.putExtra(EXTRA_SELECTION, selection);
         intent.putExtra(EXTRA_RECOMMENDATION, recommendation);
+        intent.putExtra(EXTRA_EDIT_ACTIVE_PLAN, editExistingPlan);
         startActivity(intent);
     }
 
@@ -199,6 +217,80 @@ public class PlanBuilderActivity extends AppCompatActivity {
                 ((ChipGroup) findViewById(R.id.equipment_group)).getCheckedChipIds());
         String space = spaceFromId(((ChipGroup) findViewById(R.id.space_group)).getCheckedChipId());
         return new PlanSelection(goal, focus, weeks, intensity, days, minutes, equipment, space);
+    }
+
+    /** Suggest a matching plan goal without changing saved plans or user selections. */
+    private void preselectGoalFromProfile() {
+        RadioGroup choices = findViewById(R.id.goal_group);
+        if (choices.getCheckedRadioButtonId() != -1) return;
+        String profileGoal = new ProfilePreferences(this).getGoal();
+        if (profileGoal.equals(getString(R.string.profile_goal_lose_weight))) {
+            choices.check(R.id.goal_fat_loss);
+        } else if (profileGoal.equals(getString(R.string.profile_goal_build_muscle))) {
+            choices.check(R.id.goal_build_muscle);
+        } else if (profileGoal.equals(getString(R.string.profile_goal_maintain_weight))
+                || profileGoal.equals(getString(R.string.profile_goal_general))) {
+            choices.check(R.id.goal_stay_fit);
+        }
+        // Gain Weight and Improve Endurance have no exact planner equivalent;
+        // let the user choose instead of making an unsupported assumption.
+    }
+
+
+    /** Restores the saved personal-plan answers so users can change individual choices. */
+    private void fillSavedAnswers(PlanSelection saved) {
+        int goalId = R.id.goal_stay_fit;
+        if (PlanSelection.GOAL_FAT_LOSS.equals(saved.getGoal())) goalId = R.id.goal_fat_loss;
+        if (PlanSelection.GOAL_BUILD_MUSCLE.equals(saved.getGoal())) goalId = R.id.goal_build_muscle;
+        ((RadioGroup) findViewById(R.id.goal_group)).check(goalId);
+
+        int focusId = R.id.focus_full_body;
+        if (PlanSelection.FOCUS_UPPER_BODY.equals(saved.getFocusArea())) focusId = R.id.focus_upper_body;
+        if (PlanSelection.FOCUS_LOWER_BODY.equals(saved.getFocusArea())) focusId = R.id.focus_lower_body;
+        if (PlanSelection.FOCUS_CORE.equals(saved.getFocusArea())) focusId = R.id.focus_core;
+        if (PlanSelection.FOCUS_CARDIO.equals(saved.getFocusArea())) focusId = R.id.focus_cardio;
+        ((ChipGroup) findViewById(R.id.focus_group)).check(focusId);
+
+        int weekId = R.id.weeks_4;
+        if (saved.getTimeframeWeeks() == 2) weekId = R.id.weeks_2;
+        if (saved.getTimeframeWeeks() == 6) weekId = R.id.weeks_6;
+        if (saved.getTimeframeWeeks() == 8) weekId = R.id.weeks_8;
+        ((ChipGroup) findViewById(R.id.timeframe_group)).check(weekId);
+
+        int intensityId = R.id.intensity_moderate;
+        if (PlanSelection.INTENSITY_LOW.equals(saved.getIntensity())) intensityId = R.id.intensity_low;
+        if (PlanSelection.INTENSITY_HIGH.equals(saved.getIntensity())) intensityId = R.id.intensity_high;
+        ((RadioGroup) findViewById(R.id.intensity_group)).check(intensityId);
+
+        int dayId = R.id.days_4;
+        if (saved.getDaysPerWeek() == 2) dayId = R.id.days_2;
+        if (saved.getDaysPerWeek() == 3) dayId = R.id.days_3;
+        if (saved.getDaysPerWeek() == 5) dayId = R.id.days_5;
+        if (saved.getDaysPerWeek() == 6) dayId = R.id.days_6;
+        ((ChipGroup) findViewById(R.id.days_group)).check(dayId);
+
+        int durationId = R.id.minutes_30;
+        if (saved.getSessionMinutes() == 15) durationId = R.id.minutes_15;
+        if (saved.getSessionMinutes() == 45) durationId = R.id.minutes_45;
+        if (saved.getSessionMinutes() == 60) durationId = R.id.minutes_60;
+        ((ChipGroup) findViewById(R.id.duration_group)).check(durationId);
+
+        Set<String> equipment = saved.getEquipment();
+        if (equipment.contains(PlanSelection.EQUIPMENT_NONE)) {
+            ((Chip) findViewById(R.id.equipment_none)).setChecked(true);
+        } else {
+            ((Chip) findViewById(R.id.equipment_mat)).setChecked(
+                    equipment.contains(PlanSelection.EQUIPMENT_MAT));
+            ((Chip) findViewById(R.id.equipment_bands)).setChecked(
+                    equipment.contains(PlanSelection.EQUIPMENT_BANDS));
+            ((Chip) findViewById(R.id.equipment_dumbbells)).setChecked(
+                    equipment.contains(PlanSelection.EQUIPMENT_DUMBBELLS));
+        }
+
+        int spaceId = R.id.space_dorm;
+        if (PlanSelection.SPACE_SMALL_ROOM.equals(saved.getSpace())) spaceId = R.id.space_small_room;
+        if (PlanSelection.SPACE_LARGE.equals(saved.getSpace())) spaceId = R.id.space_large;
+        ((ChipGroup) findViewById(R.id.space_group)).check(spaceId);
     }
 
     private void styleSectionHeadings() {

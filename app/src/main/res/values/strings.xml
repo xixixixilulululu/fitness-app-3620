@@ -27,6 +27,11 @@
 
     <string name="my_plan_title">My Plan</string>
     <string name="current_plan">Current plan</string>
+    <string name="edit_current_plan">Edit current plan</string>
+    <string name="plan_updated">Your plan changes were saved.</string>
+    <string name="confirm_update_plan_title">Update your plan?</string>
+    <string name="confirm_update_plan_message">Your workout settings and recommended routine will be updated. Completed workouts, reward points and streaks will remain saved.</string>
+    <string name="confirm_update_plan_action">Update plan</string>
     <string name="build_your_plan">Build your plan</string>
     <string name="featured_trainer_plans">Featured trainer plans</string>
     <string name="featured_trainer_detail">Follow one of three clearly labeled sample trainer routines.</string>
@@ -194,17 +199,45 @@
     <string name="profile_subtitle">Keep your details and progress photos in one place.</string>
     <string name="profile_details">Personal details</string>
     <string name="profile_name_label">Name</string>
+    <string name="profile_weight_label">Current weight</string>
+    <string name="profile_weight_unit">lbs</string>
     <string name="profile_height_label">Height</string>
-    <string name="profile_height_unit">cm</string>
-    <string name="profile_height_required">Enter your height in cm.</string>
-    <string name="profile_height_error">Enter a height greater than 0 cm.</string>
-    <string name="profile_weight_label">Weight</string>
-    <string name="profile_weight_unit">kg</string>
+    <string name="profile_height_unit">in</string>
+    <string name="profile_height_required">Enter your height in inches.</string>
+    <string name="profile_height_error">Enter a height between 20 and 100 inches.</string>
+    <string name="profile_height_help">Enter total inches (e.g., 70 for 5 ft 10 in).</string>
     <string name="profile_goal_label">Fitness goal</string>
+    <string name="profile_goal_help">Choose your fitness objective; target weight is a separate field.</string>
+    <string name="profile_goal_select_error">Select a fitness goal from the list.</string>
+    <string name="profile_goal_lose_weight">Lose Weight</string>
+    <string name="profile_goal_gain_weight">Gain Weight</string>
+    <string name="profile_goal_maintain_weight">Maintain Weight</string>
+    <string name="profile_goal_build_muscle">Build Muscle</string>
+    <string name="profile_goal_endurance">Improve Endurance</string>
+    <string name="profile_goal_general">General Fitness</string>
+    <string-array name="profile_goal_options">
+        <item>@string/profile_goal_lose_weight</item>
+        <item>@string/profile_goal_gain_weight</item>
+        <item>@string/profile_goal_maintain_weight</item>
+        <item>@string/profile_goal_build_muscle</item>
+        <item>@string/profile_goal_endurance</item>
+        <item>@string/profile_goal_general</item>
+    </string-array>
+    <string name="profile_target_weight_label">Target weight (optional)</string>
+    <string name="profile_target_weight_help">Shown only for weight goals; enter your goal weight in pounds.</string>
+    <string name="profile_target_weight_error">Enter a valid target weight in lbs.</string>
     <string name="profile_lifestyle_label">Lifestyle</string>
+    <string name="profile_lifestyle_help">Select your usual activity level.</string>
+    <string-array name="profile_lifestyle_options">
+        <item>Sedentary</item>
+        <item>Lightly Active</item>
+        <item>Moderately Active</item>
+        <item>Very Active</item>
+        <item>Extremely Active</item>
+    </string-array>
     <string name="profile_save">Save profile</string>
     <string name="profile_saved">Profile saved on this device.</string>
-    <string name="profile_weight_error">Enter a valid weight in kg.</string>
+    <string name="profile_weight_error">Enter a valid weight in lbs.</string>
     <string name="profile_photos_title">Progress photos</string>
     <string name="profile_photos_hint">Select a before and an after photo from your device.</string>
     <string name="profile_before">Before</string>
@@ -214,8 +247,22 @@
     <string name="profile_choose_photo">Choose photo</string>
     <string name="profile_photo_permission_error">Could not keep permission to access this photo.</string>
     <string name="profile_photo_load_error">The selected photo could not be opened.</string>
+
     <!-- Profile upgrades: weight diary and connecting profile to existing screens. -->
     <string name="home_greeting">Hi, %1$s!</string>
+    <string name="home_profile_title">Your fitness profile</string>
+    <string name="home_profile_empty">Add your current weight, height, and goals in Profile.</string>
+    <string name="home_profile_height">Height: %1$s in</string>
+    <string name="home_profile_weight">Weight: %1$s lbs</string>
+    <string name="home_profile_target_weight">Target: %1$s lbs</string>
+    <string name="home_profile_goal">Goal: %1$s</string>
+    <string name="home_open_profile">Edit Profile</string>
+    <string name="home_goal_to_lose">%1$.1f lbs to lose to reach your target</string>
+    <string name="home_goal_to_gain">%1$.1f lbs to gain to reach your target</string>
+    <string name="home_goal_to_maintain">%1$.1f lbs from your maintenance target</string>
+    <string name="home_goal_target_reached">Weight target reached.</string>
+    <string name="home_activity_empty">0 workouts completed · 0 points · 0-day recorded streak</string>
+    <string name="home_activity_summary">%1$d workouts completed · %2$d points · %3$d-day recorded streak</string>
     <string name="profile_current_plan_title">Your active workout plan</string>
     <string name="profile_weight_history_title">Weight history</string>
     <string name="profile_weight_help">Enter your weight above and tap Log weight. Each entry includes the date and time.</string>
@@ -224,7 +271,42 @@
     <string name="profile_weight_required">Enter your weight before logging it.</string>
     <string name="profile_weight_empty">No weight entries yet.</string>
     <string name="profile_weight_no_change">Log your weight to track changes over time.</string>
-    <string name="profile_weight_change_format">Change since first log: %1$+.1f kg</string>
+    <string name="profile_weight_change_format">Change since first log: %1$+.1f lbs</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_removed">Photo removed from Profile.</string>
+
+    <!-- Workout diary: created when a workout is actually completed. -->
+    <string name="workout_diary_history_title">Workout history</string>
+    <string name="workout_diary_empty">No workout sessions recorded yet. Complete a workout to start your diary.</string>
+    <string name="workout_diary_view_all">View all workouts</string>
+    <string name="workout_diary_complete_title">Complete this workout?</string>
+    <string name="workout_diary_complete_message">You’ll earn 10 points. Add an optional note about how your workout went.</string>
+    <string name="workout_diary_note_hint">Notes (optional)</string>
+    <string name="workout_diary_save_completion">Save workout</string>
+    <string name="workout_diary_full_subtitle">Your latest 100 logged sessions, newest first.</string>
+    <string name="workout_diary_older_note">Earlier workout totals remain saved, but past sessions are not retroactively added to this diary.</string>
+
+    <!-- Exercise tracker: suggested templates, not the trainer's prescribed exercise list. -->
+    <string name="tracker_title">Workout tracker</string>
+    <string name="tracker_start_workout">Start workout</string>
+    <string name="tracker_sample_exercises_note">Suggested exercise template for this session. Your plan provides session names, not exact exercises. Adjust exercises to your ability.</string>
+    <string name="tracker_progress_format">%1$d of %2$d sets complete</string>
+    <string name="tracker_exercise_target_format">%1$d sets · %2$s per set</string>
+    <string name="tracker_set_target">Set %1$d — %2$s</string>
+    <string name="tracker_set_number">Set %1$d</string>
+    <string name="tracker_actual_hint">Actual</string>
+    <string name="tracker_actual_description">Actual count for %1$s set %2$d</string>
+    <string name="tracker_timer_title">Workout timer</string>
+    <string name="tracker_start_timer">Start timer</string>
+    <string name="tracker_pause_timer">Pause timer</string>
+    <string name="tracker_rest_title">Rest timer (60 seconds)</string>
+    <string name="tracker_start_rest">Start / restart 60-second rest</string>
+    <string name="tracker_rest_complete">Rest complete</string>
+    <string name="tracker_complete_workout">Finish &amp; save workout</string>
+    <string name="tracker_confirm_title">Save completed workout?</string>
+    <string name="tracker_confirm_message">Your exercises, duration, and optional note will be saved to Workout History. Completing the session awards 10 points once today.</string>
+    <string name="tracker_save_workout">Save workout</string>
+    <string name="tracker_session_changed">This workout is no longer available. Return to Home.</string>
+    <string name="tracker_history_duration">Duration: %1$s</string>
+    <string name="tracker_history_exercises">Exercises &amp; sets</string>
 </resources>
