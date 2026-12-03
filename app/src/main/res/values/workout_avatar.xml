@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="workout_avatar_height">228dp</dimen>
+    <style name="Widget.Fitness.AvatarChip" parent="Widget.Fitness.ChoiceChip">
+        <item name="android:textSize">13sp</item>
+        <item name="chipBackgroundColor">@color/workout_avatar_choice_background</item>
+        <item name="chipIconSize">15dp</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">4dp</item>
+    </style>
+    <string name="workout_avatar_title">Training focus</string>
+    <string name="workout_avatar_instruction">Drag to rotate. Tap a body area to train.</string>
+    <string name="workout_avatar_add_measurements">Add measurements in Profile</string>
+    <string name="workout_avatar_edit_measurements">Edit measurements in Profile</string>
+</resources>

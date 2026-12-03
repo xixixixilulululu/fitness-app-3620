@@ -37,6 +37,7 @@ import edu.kean.fitnessapp.data.ProfilePreferences;
 public class ProfileFragment extends Fragment {
     private ProfilePreferences preferences;
     private TextInputEditText nameInput;
+    private TextInputEditText heightInput;
     private TextInputEditText weightInput;
     private TextInputEditText goalInput;
     private TextInputEditText lifestyleInput;
@@ -69,6 +70,7 @@ public class ProfileFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         preferences = new ProfilePreferences(requireContext());
         nameInput = view.findViewById(R.id.profile_name);
+        heightInput = view.findViewById(R.id.profile_height);
         weightInput = view.findViewById(R.id.profile_weight);
         goalInput = view.findViewById(R.id.profile_goal);
         lifestyleInput = view.findViewById(R.id.profile_lifestyle);
@@ -81,6 +83,7 @@ public class ProfileFragment extends Fragment {
         removeAfterButton = view.findViewById(R.id.profile_remove_after);
 
         nameInput.setText(preferences.getName());
+        heightInput.setText(preferences.getHeightCm());
         weightInput.setText(preferences.getWeightKg());
         goalInput.setText(preferences.getGoal());
         lifestyleInput.setText(preferences.getLifestyle());
@@ -118,27 +121,35 @@ public class ProfileFragment extends Fragment {
 
     private boolean saveDetails(boolean showToast) {
         String name = textOf(nameInput);
+        String heightCm = textOf(heightInput);
         String weightKg = textOf(weightInput);
         String goal = textOf(goalInput);
         String lifestyle = textOf(lifestyleInput);
 
-        if (!weightKg.isEmpty()) {
-            try {
-                double weight = Double.parseDouble(weightKg);
-                if (Double.isNaN(weight) || Double.isInfinite(weight) || weight <= 0) {
-                    weightInput.setError(getString(R.string.profile_weight_error));
-                    return false;
-                }
-            } catch (NumberFormatException e) {
-                weightInput.setError(getString(R.string.profile_weight_error));
-                return false;
-            }
+        if (heightCm.isEmpty() || !isPositiveNumber(heightCm)) {
+            heightInput.setError(getString(heightCm.isEmpty()
+                    ? R.string.profile_height_required : R.string.profile_height_error));
+            heightInput.requestFocus();
+            return false;
         }
-        preferences.saveDetails(name, weightKg, goal, lifestyle);
+        if (!weightKg.isEmpty() && !isPositiveNumber(weightKg)) {
+            weightInput.setError(getString(R.string.profile_weight_error));
+            return false;
+        }
+        preferences.saveDetails(name, heightCm, weightKg, goal, lifestyle);
         if (showToast) {
             Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
         }
         return true;
+    }
+
+    private boolean isPositiveNumber(String value) {
+        try {
+            double number = Double.parseDouble(value);
+            return number > 0 && !Double.isInfinite(number);
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private void logWeight() {

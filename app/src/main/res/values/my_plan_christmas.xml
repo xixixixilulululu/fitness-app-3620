@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="MyPlanChristmasView">
+        <attr name="christmasDecoration" format="enum">
+            <enum name="pennants" value="0" />
+            <enum name="titleStar" value="1" />
+            <enum name="avatarStage" value="2" />
+            <enum name="cardGap" value="3" />
+        </attr>
+    </declare-styleable>
+</resources>

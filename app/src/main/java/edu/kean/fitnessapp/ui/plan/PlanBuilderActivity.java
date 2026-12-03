@@ -1,9 +1,17 @@
 package edu.kean.fitnessapp.ui.plan;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -11,6 +19,8 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
@@ -26,9 +36,14 @@ import edu.kean.fitnessapp.model.PlanRecommendation;
 import edu.kean.fitnessapp.model.PlanSelection;
 
 public class PlanBuilderActivity extends AppCompatActivity {
+    public static final String EXTRA_INITIAL_FOCUS = "extra_initial_focus";
     public static final String EXTRA_SELECTION = "extra_plan_selection";
     public static final String EXTRA_RECOMMENDATION = "extra_plan_recommendation";
     private static final String STATE_STEP = "current_step";
+    private static final int[] CHECKED = {android.R.attr.state_checked};
+    private static final int[] DEFAULT = {};
+    private static final float OPTION_TINT = 0.21f;
+    private static final float CHECKED_OPTION_TINT = 0.29f;
 
     private final View[] stepContainers = new View[4];
     private int currentStep = 0;
@@ -54,10 +69,18 @@ public class PlanBuilderActivity extends AppCompatActivity {
         continueButton = findViewById(R.id.builder_continue_button);
         scrollView = findViewById(R.id.builder_scroll);
 
+        styleSectionHeadings();
+        stylePlanOptions();
         setupEquipmentRules();
 
         if (savedInstanceState != null) {
             currentStep = savedInstanceState.getInt(STATE_STEP, 0);
+        } else {
+            int focusChipId = chipIdForFocus(getIntent().getStringExtra(EXTRA_INITIAL_FOCUS));
+            if (focusChipId != View.NO_ID) {
+                ChipGroup focusGroup = findViewById(R.id.focus_group);
+                focusGroup.check(focusChipId);
+            }
         }
         updateStep();
 
@@ -178,6 +201,72 @@ public class PlanBuilderActivity extends AppCompatActivity {
         return new PlanSelection(goal, focus, weeks, intensity, days, minutes, equipment, space);
     }
 
+    private void styleSectionHeadings() {
+        Typeface headingFont = Typeface.DEFAULT_BOLD;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            headingFont = Typeface.create(Typeface.DEFAULT, 800, false);
+        }
+        int[] headingIds = {R.id.builder_goal_heading, R.id.builder_focus_heading,
+                R.id.builder_timeframe_heading, R.id.builder_days_heading,
+                R.id.builder_duration_heading, R.id.builder_equipment_heading,
+                R.id.builder_space_heading};
+        for (int headingId : headingIds) {
+            TextView heading = findViewById(headingId);
+            heading.setTypeface(headingFont);
+        }
+    }
+
+    private void stylePlanOptions() {
+        int[] groups = {R.id.focus_group, R.id.timeframe_group, R.id.days_group,
+                R.id.duration_group, R.id.equipment_group, R.id.space_group};
+        for (int groupId : groups) {
+            ChipGroup group = findViewById(groupId);
+            for (int index = 0; index < group.getChildCount(); index++) {
+                Chip chip = (Chip) group.getChildAt(index);
+                int accent = chip.getChipIconTint().getDefaultColor();
+                int checkedAccent = ColorUtils.blendARGB(accent, Color.BLACK, 0.12f);
+                chip.setChipBackgroundColor(optionStateColors(
+                        optionFill(accent, OPTION_TINT), optionFill(accent, CHECKED_OPTION_TINT)));
+                chip.setChipIconTint(optionStateColors(accent, checkedAccent));
+                chip.setChipStrokeColor(optionStateColors(Color.TRANSPARENT, checkedAccent));
+                chip.setChipStrokeWidthResource(R.dimen.stroke_width);
+                chip.setRippleColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 48)));
+            }
+        }
+
+        styleRadioOption(R.id.goal_fat_loss, R.color.plan_icon_peach);
+        styleRadioOption(R.id.goal_build_muscle, R.color.plan_icon_periwinkle);
+        styleRadioOption(R.id.goal_stay_fit, R.color.plan_icon_rose);
+        styleRadioOption(R.id.intensity_low, R.color.plan_icon_mint);
+        styleRadioOption(R.id.intensity_moderate, R.color.plan_icon_sky);
+        styleRadioOption(R.id.intensity_high, R.color.plan_icon_blush);
+    }
+
+    private void styleRadioOption(int id, int accentResource) {
+        RadioButton option = findViewById(id);
+        int accent = ContextCompat.getColor(this, accentResource);
+        StateListDrawable fill = new StateListDrawable();
+        fill.addState(CHECKED, roundedOptionFill(optionFill(accent, CHECKED_OPTION_TINT)));
+        fill.addState(DEFAULT, roundedOptionFill(optionFill(accent, OPTION_TINT)));
+        option.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 48)), fill, null));
+    }
+
+    private GradientDrawable roundedOptionFill(int color) {
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(color);
+        fill.setCornerRadius(getResources().getDimension(R.dimen.button_radius));
+        return fill;
+    }
+
+    private static int optionFill(int accent, float tint) {
+        return ColorUtils.blendARGB(Color.WHITE, accent, tint);
+    }
+
+    private static ColorStateList optionStateColors(int normal, int checked) {
+        return new ColorStateList(new int[][]{CHECKED, DEFAULT}, new int[]{checked, normal});
+    }
+
     private void setupEquipmentRules() {
         Chip none = findViewById(R.id.equipment_none);
         Chip mat = findViewById(R.id.equipment_mat);
@@ -218,6 +307,15 @@ public class PlanBuilderActivity extends AppCompatActivity {
         if (id == R.id.focus_core) return PlanSelection.FOCUS_CORE;
         if (id == R.id.focus_cardio) return PlanSelection.FOCUS_CARDIO;
         return PlanSelection.FOCUS_FULL_BODY;
+    }
+
+    private int chipIdForFocus(@Nullable String focus) {
+        if (PlanSelection.FOCUS_UPPER_BODY.equals(focus)) return R.id.focus_upper_body;
+        if (PlanSelection.FOCUS_LOWER_BODY.equals(focus)) return R.id.focus_lower_body;
+        if (PlanSelection.FOCUS_CORE.equals(focus)) return R.id.focus_core;
+        if (PlanSelection.FOCUS_CARDIO.equals(focus)) return R.id.focus_cardio;
+        if (PlanSelection.FOCUS_FULL_BODY.equals(focus)) return R.id.focus_full_body;
+        return View.NO_ID;
     }
 
     private int weeksFromId(int id) {

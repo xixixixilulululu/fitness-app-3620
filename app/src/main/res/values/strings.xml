@@ -26,10 +26,8 @@
     <string name="trainer_summary_format">%1$s • %2$s</string>
 
     <string name="my_plan_title">My Plan</string>
-    <string name="my_plan_subtitle">Create a routine that fits your real schedule and space.</string>
     <string name="current_plan">Current plan</string>
     <string name="build_your_plan">Build your plan</string>
-    <string name="build_your_plan_detail">Answer four short steps and receive a transparent preset recommendation.</string>
     <string name="featured_trainer_plans">Featured trainer plans</string>
     <string name="featured_trainer_detail">Follow one of three clearly labeled sample trainer routines.</string>
     <string name="view_trainer_plans">View trainer plans</string>
@@ -138,11 +136,11 @@
     <string name="missing_recommendation">The recommendation could not be loaded. Please build your plan again.</string>
 
     <string name="trainer_title">Featured Trainer Plans</string>
-    <string name="trainer_subtitle">Compare each fictional profile’s measurements, goal, equipment, and routine before choosing.</string>
+    <string name="trainer_subtitle">Meet our virtual guest coaches and explore their weekly training plans.</string>
     <string name="trainer_disclaimer">Illustrative data only. Results vary, and body measurements alone should not determine a workout plan.</string>
-    <string name="sample_profile">Fictional example profile</string>
     <string name="trainer_profile_metrics_format">Height: %1$d cm (%2$d ft %3$d in)\nIllustrative progress: %4$.0f kg (%5$d lb) → %6$.0f kg (%7$d lb)\nExample journey: %8$d days</string>
     <string name="trainer_maya">Maya Chen</string>
+    <string name="trainer_maya_role">Team Guest Coach • Cardio &amp; Mobility</string>
     <string name="trainer_maya_image_description">Illustrated portrait of fictional profile Maya Chen</string>
     <string name="trainer_maya_plan">Lean &amp; Energized</string>
     <string name="trainer_maya_detail">Fat loss • Moderate • 4 days/week • 30 minutes • Mat or bands</string>
@@ -150,12 +148,14 @@
     <string name="trainer_schedule_label">Weekly schedule</string>
     <string name="trainer_maya_schedule">Mon — Cardio circuit\nTue — Full-body strength\nThu — Low-impact intervals\nSat — Mobility and core</string>
     <string name="trainer_jordan">Jordan Brooks</string>
+    <string name="trainer_jordan_role">Team Guest Coach • Small-Space Strength</string>
     <string name="trainer_jordan_image_description">Illustrated portrait of fictional profile Jordan Brooks</string>
     <string name="trainer_jordan_plan">Dorm Strength</string>
     <string name="trainer_jordan_detail">Build muscle • Moderate • 3 days/week • 35 minutes • Bands or dumbbells</string>
     <string name="trainer_jordan_description">A compact-space strength routine with simple progressions.</string>
     <string name="trainer_jordan_schedule">Mon — Upper-body strength\nWed — Lower-body strength\nFri — Full-body circuit</string>
     <string name="trainer_alex">Alex Rivera</string>
+    <string name="trainer_alex_role">Team Guest Coach • Strength &amp; Power</string>
     <string name="trainer_alex_image_description">Illustrated portrait of fictional profile Alex Rivera</string>
     <string name="trainer_alex_plan">Power Builder</string>
     <string name="trainer_alex_detail">Build muscle • High • 5 days/week • 50 minutes • Dumbbells</string>
@@ -165,7 +165,7 @@
     <string name="trainer_plan_saved">Trainer plan saved and set as your active plan.</string>
 
     <string name="music_title">Workout Music</string>
-    <string name="music_subtitle">Three complete instrumental tracks are stored inside the app. Tap Play to listen; nothing starts automatically.</string>
+    <string name="music_subtitle">Play a built-in track or add a YouTube song to your workout.</string>
     <string name="music_focus">Focus — Deliberate Thought</string>
     <string name="music_focus_detail">Kevin MacLeod • 69 BPM • 2:57 • Low intensity</string>
     <string name="music_energy">Energy — Brain Dance</string>
@@ -182,6 +182,8 @@
     <string name="music_selected_stopped_status">Selected: %1$s • Playback stopped</string>
     <string name="stop_music">Stop music</string>
     <string name="now_playing_format">Now playing: %1$s</string>
+    <string name="music_paused_status">Paused: %1$s</string>
+    <string name="music_workout_time_format">Workout time • %1$s</string>
     <string name="music_stopped">Music stopped</string>
     <string name="music_unavailable">This music track is unavailable.</string>
     <string name="content_back">Go back</string>
@@ -192,6 +194,10 @@
     <string name="profile_subtitle">Keep your details and progress photos in one place.</string>
     <string name="profile_details">Personal details</string>
     <string name="profile_name_label">Name</string>
+    <string name="profile_height_label">Height</string>
+    <string name="profile_height_unit">cm</string>
+    <string name="profile_height_required">Enter your height in cm.</string>
+    <string name="profile_height_error">Enter a height greater than 0 cm.</string>
     <string name="profile_weight_label">Weight</string>
     <string name="profile_weight_unit">kg</string>
     <string name="profile_goal_label">Fitness goal</string>

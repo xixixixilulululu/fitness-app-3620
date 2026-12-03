@@ -14,6 +14,7 @@ import java.util.List;
 public final class ProfilePreferences {
     private static final String FILE = "fitness_profile_preferences";
     private static final String KEY_NAME = "profile_name";
+    private static final String KEY_HEIGHT = "profile_height_cm";
     private static final String KEY_WEIGHT = "profile_weight_kg";
     private static final String KEY_GOAL = "profile_goal";
     private static final String KEY_LIFESTYLE = "profile_lifestyle";
@@ -30,6 +31,7 @@ public final class ProfilePreferences {
     }
 
     public String getName() { return data.getString(KEY_NAME, ""); }
+    public String getHeightCm() { return data.getString(KEY_HEIGHT, ""); }
     public String getWeightKg() { return data.getString(KEY_WEIGHT, ""); }
     public String getGoal() { return data.getString(KEY_GOAL, ""); }
     public String getLifestyle() { return data.getString(KEY_LIFESTYLE, ""); }
@@ -37,9 +39,11 @@ public final class ProfilePreferences {
     public String getAfterPhotoUri() { return data.getString(KEY_AFTER_URI, ""); }
 
     /** Saving profile details does not create a weight-log entry. Logging is an explicit action. */
-    public void saveDetails(String name, String weightKg, String goal, String lifestyle) {
+    public void saveDetails(String name, String heightCm, String weightKg, String goal,
+                            String lifestyle) {
         data.edit()
                 .putString(KEY_NAME, name)
+                .putString(KEY_HEIGHT, heightCm)
                 .putString(KEY_WEIGHT, weightKg)
                 .putString(KEY_GOAL, goal)
                 .putString(KEY_LIFESTYLE, lifestyle)

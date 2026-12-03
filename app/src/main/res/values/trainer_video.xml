@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trainer_video_section_title">Trainer workout videos</string>
+    <string name="trainer_video_import_heading">Import a video link</string>
+    <string name="trainer_video_link_hint">YouTube video link</string>
+    <string name="trainer_video_import_action">Import to today</string>
+    <string name="trainer_video_invalid_link">Enter a YouTube video link.</string>
+    <string name="trainer_video_watch">Watch on YouTube</string>
+    <string name="trainer_video_watch_description">Watch %1$s on YouTube</string>
+    <string name="trainer_video_add">Add to today’s plan</string>
+    <string name="trainer_video_add_description">Add %1$s to today’s plan</string>
+    <string name="trainer_video_added">Added today</string>
+    <string name="trainer_video_added_description">%1$s was added to today’s plan</string>
+    <string name="trainer_video_added_message">Video added to today’s plan.</string>
+    <string name="trainer_video_duplicate_message">This video is already in today’s plan.</string>
+    <string name="trainer_video_open_error">No app can open this YouTube video.</string>
+    <string name="trainer_video_source">YouTube</string>
+    <string name="trainer_video_creator_duration">%1$s · %2$d min</string>
+
+    <style name="ShapeAppearance.Fitness.TrainerVideoCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/button_radius</item>
+    </style>
+</resources>

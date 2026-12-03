@@ -86,11 +86,12 @@
                     android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
                 <TextView
+                    android:id="@+id/builder_goal_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_section"
                     android:text="@string/goal_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <RadioGroup
                     android:id="@+id/goal_group"
@@ -102,19 +103,27 @@
                         android:id="@+id/goal_fat_loss"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/touch_target"
+                        android:layout_marginBottom="@dimen/space_xs"
                         android:drawableStart="@drawable/ic_goal_fire"
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
-                        android:text="@string/goal_fat_loss" />
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
+                        android:text="@string/goal_fat_loss"
+                        app:drawableTint="@color/plan_icon_peach" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/goal_build_muscle"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/touch_target"
+                        android:layout_marginBottom="@dimen/space_xs"
                         android:drawableStart="@drawable/ic_fitness_center"
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
-                        android:text="@string/goal_build_muscle" />
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
+                        android:text="@string/goal_build_muscle"
+                        app:drawableTint="@color/plan_icon_periwinkle" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/goal_stay_fit"
@@ -123,15 +132,19 @@
                         android:drawableStart="@drawable/ic_favorite"
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
-                        android:text="@string/goal_stay_fit" />
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
+                        android:text="@string/goal_stay_fit"
+                        app:drawableTint="@color/plan_icon_rose" />
                 </RadioGroup>
 
                 <TextView
+                    android:id="@+id/builder_focus_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
                     android:text="@string/focus_area_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/focus_group"
@@ -148,43 +161,49 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_full_body"
-                        app:chipIcon="@drawable/ic_person_body" />
+                        app:chipIcon="@drawable/ic_person_body"
+                        app:chipIconTint="@color/plan_icon_mint" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/focus_upper_body"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_upper_body"
-                        app:chipIcon="@drawable/ic_fitness_center" />
+                        app:chipIcon="@drawable/ic_fitness_center"
+                        app:chipIconTint="@color/plan_icon_lavender" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/focus_lower_body"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_lower_body"
-                        app:chipIcon="@drawable/ic_walk" />
+                        app:chipIcon="@drawable/ic_walk"
+                        app:chipIconTint="@color/plan_icon_sky" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/focus_core"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_core"
-                        app:chipIcon="@drawable/ic_core_target" />
+                        app:chipIcon="@drawable/ic_core_target"
+                        app:chipIconTint="@color/plan_icon_honey" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/focus_cardio"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_cardio"
-                        app:chipIcon="@drawable/ic_favorite" />
+                        app:chipIcon="@drawable/ic_favorite"
+                        app:chipIconTint="@color/plan_icon_blush" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
+                    android:id="@+id/builder_timeframe_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
                     android:text="@string/timeframe_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/timeframe_group"
@@ -200,28 +219,32 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/weeks_2"
-                        app:chipIcon="@drawable/ic_calendar" />
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_rose" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/weeks_4"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/weeks_4"
-                        app:chipIcon="@drawable/ic_calendar" />
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_periwinkle" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/weeks_6"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/weeks_6"
-                        app:chipIcon="@drawable/ic_calendar" />
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_aqua" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/weeks_8"
                         style="@style/Widget.Fitness.ChoiceChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/weeks_8"
-                        app:chipIcon="@drawable/ic_calendar" />
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_peach" />
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
 
@@ -260,6 +283,8 @@
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
                         android:minHeight="@dimen/touch_target"
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
                         android:text="@string/intensity_low" />
 
                     <TextView
@@ -278,6 +303,8 @@
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
                         android:minHeight="@dimen/touch_target"
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
                         android:text="@string/intensity_moderate" />
 
                     <TextView
@@ -296,6 +323,8 @@
                         android:drawablePadding="@dimen/space_sm"
                         android:gravity="center_vertical"
                         android:minHeight="@dimen/touch_target"
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
                         android:text="@string/intensity_high" />
 
                     <TextView
@@ -329,11 +358,12 @@
                     android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
                 <TextView
+                    android:id="@+id/builder_days_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_section"
                     android:text="@string/days_per_week_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/days_group"
@@ -343,19 +373,55 @@
                     app:singleLine="false"
                     app:singleSelection="true">
 
-                    <com.google.android.material.chip.Chip android:id="@+id/days_2" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_2" app:chipIcon="@drawable/ic_calendar" />
-                    <com.google.android.material.chip.Chip android:id="@+id/days_3" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_3" app:chipIcon="@drawable/ic_calendar" />
-                    <com.google.android.material.chip.Chip android:id="@+id/days_4" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_4" app:chipIcon="@drawable/ic_calendar" />
-                    <com.google.android.material.chip.Chip android:id="@+id/days_5" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_5" app:chipIcon="@drawable/ic_calendar" />
-                    <com.google.android.material.chip.Chip android:id="@+id/days_6" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_6" app:chipIcon="@drawable/ic_calendar" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/days_2"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/days_2"
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_mint" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/days_3"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/days_3"
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_sky" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/days_4"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/days_4"
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_lavender" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/days_5"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/days_5"
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_rose" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/days_6"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/days_6"
+                        app:chipIcon="@drawable/ic_calendar"
+                        app:chipIconTint="@color/plan_icon_honey" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
+                    android:id="@+id/builder_duration_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
                     android:text="@string/session_duration_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/duration_group"
@@ -365,10 +431,38 @@
                     app:singleLine="false"
                     app:singleSelection="true">
 
-                    <com.google.android.material.chip.Chip android:id="@+id/minutes_15" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/minutes_15" app:chipIcon="@drawable/ic_clock" />
-                    <com.google.android.material.chip.Chip android:id="@+id/minutes_30" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/minutes_30" app:chipIcon="@drawable/ic_clock" />
-                    <com.google.android.material.chip.Chip android:id="@+id/minutes_45" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/minutes_45" app:chipIcon="@drawable/ic_clock" />
-                    <com.google.android.material.chip.Chip android:id="@+id/minutes_60" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/minutes_60" app:chipIcon="@drawable/ic_clock" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/minutes_15"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/minutes_15"
+                        app:chipIcon="@drawable/ic_clock"
+                        app:chipIconTint="@color/plan_icon_peach" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/minutes_30"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/minutes_30"
+                        app:chipIcon="@drawable/ic_clock"
+                        app:chipIconTint="@color/plan_icon_aqua" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/minutes_45"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/minutes_45"
+                        app:chipIcon="@drawable/ic_clock"
+                        app:chipIconTint="@color/plan_icon_periwinkle" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/minutes_60"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/minutes_60"
+                        app:chipIcon="@drawable/ic_clock"
+                        app:chipIconTint="@color/plan_icon_blush" />
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
 
@@ -394,11 +488,12 @@
                     android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
 
                 <TextView
+                    android:id="@+id/builder_equipment_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_section"
                     android:text="@string/equipment_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/equipment_group"
@@ -408,18 +503,47 @@
                     app:singleLine="false"
                     app:singleSelection="false">
 
-                    <com.google.android.material.chip.Chip android:id="@+id/equipment_none" style="@style/Widget.Fitness.FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/equipment_none" app:chipIcon="@drawable/ic_person_body" />
-                    <com.google.android.material.chip.Chip android:id="@+id/equipment_mat" style="@style/Widget.Fitness.FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/equipment_mat" app:chipIcon="@drawable/ic_yoga_mat" />
-                    <com.google.android.material.chip.Chip android:id="@+id/equipment_bands" style="@style/Widget.Fitness.FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/equipment_bands" app:chipIcon="@drawable/ic_resistance_band" />
-                    <com.google.android.material.chip.Chip android:id="@+id/equipment_dumbbells" style="@style/Widget.Fitness.FilterChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/equipment_dumbbells" app:chipIcon="@drawable/ic_fitness_center" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/equipment_none"
+                        style="@style/Widget.Fitness.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/equipment_none"
+                        app:chipIcon="@drawable/ic_person_body"
+                        app:chipIconTint="@color/plan_icon_mint" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/equipment_mat"
+                        style="@style/Widget.Fitness.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/equipment_mat"
+                        app:chipIcon="@drawable/ic_yoga_mat"
+                        app:chipIconTint="@color/plan_icon_lavender" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/equipment_bands"
+                        style="@style/Widget.Fitness.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/equipment_bands"
+                        app:chipIcon="@drawable/ic_resistance_band"
+                        app:chipIconTint="@color/plan_icon_rose" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/equipment_dumbbells"
+                        style="@style/Widget.Fitness.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/equipment_dumbbells"
+                        app:chipIcon="@drawable/ic_fitness_center"
+                        app:chipIconTint="@color/plan_icon_sky" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
+                    android:id="@+id/builder_space_heading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
                     android:text="@string/space_label"
-                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/space_group"
@@ -429,9 +553,30 @@
                     app:singleLine="false"
                     app:singleSelection="true">
 
-                    <com.google.android.material.chip.Chip android:id="@+id/space_dorm" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/space_dorm" app:chipIcon="@drawable/ic_dorm" />
-                    <com.google.android.material.chip.Chip android:id="@+id/space_small_room" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/space_small_room" app:chipIcon="@drawable/ic_space_home" />
-                    <com.google.android.material.chip.Chip android:id="@+id/space_large" style="@style/Widget.Fitness.ChoiceChip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/space_large" app:chipIcon="@drawable/ic_outdoors" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/space_dorm"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/space_dorm"
+                        app:chipIcon="@drawable/ic_dorm"
+                        app:chipIconTint="@color/plan_icon_honey" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/space_small_room"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/space_small_room"
+                        app:chipIcon="@drawable/ic_space_home"
+                        app:chipIconTint="@color/plan_icon_peach" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/space_large"
+                        style="@style/Widget.Fitness.ChoiceChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/space_large"
+                        app:chipIcon="@drawable/ic_outdoors"
+                        app:chipIconTint="@color/plan_icon_sage" />
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
 
