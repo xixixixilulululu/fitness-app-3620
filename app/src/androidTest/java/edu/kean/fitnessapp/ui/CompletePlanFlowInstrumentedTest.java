@@ -6,6 +6,7 @@ import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.util.TreeIterables.breadthFirstViewTraversal;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
@@ -20,6 +21,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.DatePicker;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -147,18 +149,18 @@ public class CompletePlanFlowInstrumentedTest {
         onView(withId(R.id.goal_fat_loss)).perform(scrollTo(), click());
         onView(withId(R.id.focus_cardio)).perform(scrollTo(), click());
         onView(withId(R.id.weeks_4)).perform(scrollTo(), click());
-        onView(withId(R.id.builder_continue_button)).perform(scrollTo(), click());
+        onView(withId(R.id.builder_continue_button)).perform(click());
 
         onView(withId(R.id.intensity_moderate)).perform(scrollTo(), click());
-        onView(withId(R.id.builder_continue_button)).perform(scrollTo(), click());
+        onView(withId(R.id.builder_continue_button)).perform(click());
 
         onView(withId(R.id.days_4)).perform(scrollTo(), click());
         onView(withId(R.id.minutes_30)).perform(scrollTo(), click());
-        onView(withId(R.id.builder_continue_button)).perform(scrollTo(), click());
+        onView(withId(R.id.builder_continue_button)).perform(click());
 
         onView(withId(R.id.equipment_none)).perform(scrollTo(), click());
         onView(withId(R.id.space_dorm)).perform(scrollTo(), click());
-        onView(withId(R.id.builder_continue_button)).perform(scrollTo(), click());
+        onView(withId(R.id.builder_continue_button)).perform(click());
 
         onView(withId(R.id.recommendation_plan_name))
                 .check(matches(withText("Quick Start Cardio")));
@@ -169,6 +171,9 @@ public class CompletePlanFlowInstrumentedTest {
         onView(withId(R.id.home_workout_name))
                 .check(matches(withText("Low-Impact Cardio • 30 min")));
         onView(withId(R.id.home_complete_button)).perform(scrollTo(), click());
+        onView(withId(R.id.tracker_exercise_list)).perform(completeTrackerSets());
+        onView(withId(R.id.tracker_complete_button)).perform(scrollTo(), click());
+        onView(withId(android.R.id.button1)).perform(click());
 
         onView(withId(R.id.nav_rewards)).perform(click());
         onView(withId(R.id.reward_points_value))
@@ -223,6 +228,30 @@ public class CompletePlanFlowInstrumentedTest {
         pressBack();
         onView(withId(R.id.my_plan_calendar_music_title)).perform(scrollTo())
                 .check(matches(withText("Brain Dance")));
+    }
+
+    private ViewAction completeTrackerSets() {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return withId(R.id.tracker_exercise_list);
+            }
+
+            @Override
+            public String getDescription() {
+                return "mark each exercise set complete";
+            }
+
+            @Override
+            public void perform(UiController controller, View view) {
+                for (View child : breadthFirstViewTraversal(view)) {
+                    if (child instanceof CheckBox && !((CheckBox) child).isChecked()) {
+                        child.performClick();
+                    }
+                }
+                controller.loopMainThreadUntilIdle();
+            }
+        };
     }
 
     private void chooseWorkoutDate(Calendar date) {

@@ -144,5 +144,85 @@
                 android:text="@string/milestone_first"
                 android:textAppearance="@style/TextAppearance.Fitness.Body" />
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_page">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rewards_checkin_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                <TextView
+                    android:id="@+id/rewards_checkin_quote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <TextView
+                    android:id="@+id/rewards_checkin_streak"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/rewards_checkin_button"
+                    style="@style/Widget.Fitness.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/rewards_checkin_action" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    app:cardBackgroundColor="@color/color_mint"
+                    app:cardCornerRadius="@dimen/button_radius"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_md">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rewards_checkin_badge_label"
+                            android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                        <TextView
+                            android:id="@+id/rewards_checkin_badge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:text="@string/rewards_checkin_badge_none"
+                            android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+
+                        <TextView
+                            android:id="@+id/rewards_checkin_next_badge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </ScrollView>

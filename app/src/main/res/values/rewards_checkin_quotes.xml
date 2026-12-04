@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="rewards_checkin_quotes">
+        <item>Small progress every day adds up to big results.</item>
+        <item>Your only limit is you.</item>
+        <item>Don’t stop when you’re tired. Stop when you’re done.</item>
+        <item>Believe in yourself and keep moving forward.</item>
+        <item>Every workout brings you one step closer.</item>
+        <item>Stronger than yesterday.</item>
+        <item>Your future self will thank you for starting today.</item>
+        <item>Progress takes time. Keep showing up.</item>
+        <item>Make yourself proud.</item>
+        <item>A healthy body starts with a healthy mindset.</item>
+    </string-array>
+</resources>

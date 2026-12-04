@@ -198,6 +198,12 @@ public class ProfileFragment extends Fragment {
         String lifestyle = textOf(lifestyleInput);
         String targetLbs = isWeightGoal(goal) ? textOf(targetWeightInput) : "";
 
+        if (heightInches.isEmpty()) {
+            heightInput.setError(getString(R.string.profile_height_required));
+            heightInput.requestFocus();
+            return false;
+        }
+
         boolean validGoal = false;
         for (String option : getResources().getStringArray(R.array.profile_goal_options)) {
             if (option.equals(goal)) {
