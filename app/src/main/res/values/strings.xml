@@ -309,4 +309,22 @@
     <string name="tracker_session_changed">This workout is no longer available. Return to Home.</string>
     <string name="tracker_history_duration">Duration: %1$s</string>
     <string name="tracker_history_exercises">Exercises &amp; sets</string>
+    <!-- Local demo rewards marketplace. No real discounts or retailer integrations. -->
+    <string name="rewards_shop_title">Rewards shop</string>
+    <string name="rewards_shop_description">Earn 10 points for each completed workout day. Save points and redeem sample discounts on fitness products.</string>
+    <string name="rewards_lifetime_points_placeholder">Lifetime earned: 0 pts</string>
+    <string name="rewards_redeemed_points_placeholder">Points redeemed: 0 pts</string>
+    <string name="rewards_lifetime_points_format">Lifetime earned: %1$d pts</string>
+    <string name="rewards_redeemed_points_format">Points redeemed: %1$d pts</string>
+    <string name="rewards_offer_cost_format">%1$d points • %2$d%% discount</string>
+    <string name="rewards_redeem_action">Redeem points</string>
+    <string name="rewards_not_enough_points">Not enough points</string>
+    <string name="rewards_confirm_title">Redeem this demo discount?</string>
+    <string name="rewards_confirm_message">Use %3$d points for a %2$d%% demo discount on %1$s? This reduces your available points. It does not generate a retailer coupon.</string>
+    <string name="rewards_redeem_success">Demo discount saved in your redemption history.</string>
+    <string name="rewards_redeem_failed">Redemption unsuccessful. Check your available points and try again.</string>
+    <string name="rewards_history_title">My redeemed discounts</string>
+    <string name="rewards_history_empty">No rewards redeemed yet.</string>
+    <string name="rewards_history_entry_format">%1$s • %2$d%% off • −%3$d pts • %4$s</string>
+    <string name="rewards_demo_disclaimer">Class project demo only. These are not valid store coupons, and points cannot be spent at real retailers.</string>
 </resources>
