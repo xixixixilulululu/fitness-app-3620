@@ -1,3 +1,15 @@
+<<<<<<< HEAD
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.Motivation" parent="Theme.AppCompat.Light.DarkActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryDark">@color/purple_700</item>
+        <item name="colorAccent">@color/teal_200</item>
+        <!-- Customize your theme here. -->
+    </style>
+</resources>
+=======
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.FitnessApp3620.Base" parent="Theme.MaterialComponents.Light.NoActionBar">
@@ -15,3 +27,4 @@
 
     <style name="Theme.FitnessApp3620" parent="Theme.FitnessApp3620.Base" />
 </resources>
+>>>>>>> 05e38bf53c57b1a14ae794cc08de1ed979c62f16
