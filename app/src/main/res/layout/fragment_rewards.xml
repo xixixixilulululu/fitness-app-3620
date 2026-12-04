@@ -54,6 +54,22 @@
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/points_format"
                     android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+
+                <TextView
+                    android:id="@+id/rewards_lifetime_points"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/rewards_lifetime_points_placeholder"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <TextView
+                    android:id="@+id/rewards_redeemed_points"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/rewards_redeemed_points_placeholder"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -222,6 +238,75 @@
                             android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <!-- The shop is a local demonstration; it does not create valid retailer coupons. -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_section">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_page">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rewards_shop_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/rewards_shop_description"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <LinearLayout
+                    android:id="@+id/rewards_shop_offers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/rewards_demo_disclaimer"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_page">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rewards_history_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                <TextView
+                    android:id="@+id/rewards_redemption_history"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/rewards_history_empty"
+                    android:textAppearance="@style/TextAppearance.Fitness.Body" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

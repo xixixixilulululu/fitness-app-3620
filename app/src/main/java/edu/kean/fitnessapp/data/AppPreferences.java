@@ -51,6 +51,9 @@ public final class AppPreferences {
     private static final String KEY_WEEKLY_COMPLETED = "weekly_completed_workouts";
     private static final String KEY_WEEK_START = "weekly_progress_start";
     private static final String KEY_POINTS = "reward_points";
+    private static final String KEY_REDEEMED_POINTS = "reward_points_redeemed_total";
+    private static final String KEY_REDEMPTION_HISTORY = "reward_redemption_history_json";
+    private static final int MAX_REDEMPTION_HISTORY = 50;
     private static final String KEY_STREAK = "streak_days";
     private static final String KEY_LAST_COMPLETED = "last_completed_date";
     // Lightweight on-device diary: entries are recorded only for workouts completed after installation.
@@ -366,6 +369,103 @@ public final class AppPreferences {
 
     public int getRewardPoints() {
         return preferences.getInt(KEY_POINTS, 0);
+    }
+
+    /** The original reward_points key remains the spendable balance for old installs. */
+    public int getRedeemedPointsTotal() {
+        return Math.max(0, preferences.getInt(KEY_REDEEMED_POINTS, 0));
+    }
+
+    /** Lifetime total includes points that were subsequently redeemed. */
+    public long getLifetimeRewardPoints() {
+        return (long) Math.max(0, getRewardPoints()) + getRedeemedPointsTotal();
+    }
+
+    public static final class RewardRedemption {
+        public final String offerId;
+        public final String title;
+        public final int pointsCost;
+        public final int discountPercent;
+        public final long redeemedAt;
+
+        private RewardRedemption(String offerId, String title, int pointsCost,
+                                 int discountPercent, long redeemedAt) {
+            this.offerId = offerId;
+            this.title = title;
+            this.pointsCost = pointsCost;
+            this.discountPercent = discountPercent;
+            this.redeemedAt = redeemedAt;
+        }
+    }
+
+    /** Most recent redemptions first. These are local DEMO vouchers, not store coupons. */
+    public List<RewardRedemption> getRewardRedemptions() {
+        JSONArray saved = readRewardRedemptions();
+        List<RewardRedemption> items = new ArrayList<>();
+        for (int i = 0; i < saved.length(); i++) {
+            JSONObject record = saved.optJSONObject(i);
+            if (record == null) continue;
+            String id = record.optString("id", "");
+            String title = record.optString("title", "");
+            int points = record.optInt("points", 0);
+            int percent = record.optInt("discount", 0);
+            long when = record.optLong("time", 0L);
+            if (id.isEmpty() || title.isEmpty() || points <= 0 || percent <= 0 || when <= 0) {
+                continue;
+            }
+            items.add(new RewardRedemption(id, title, points, percent, when));
+        }
+        return items;
+    }
+
+    /**
+     * Redeem one catalog offer, deducting points and recording the voucher together.
+     * Returns false for an unknown offer, insufficient points, or storage failure.
+     * Sharing the completion lock keeps concurrent workout credits and redemptions in order.
+     */
+    public boolean redeemReward(String offerId) {
+        RewardsCatalog.Offer offer = RewardsCatalog.findById(offerId);
+        if (offer == null) return false;
+
+        synchronized (WORKOUT_COMPLETION_LOCK) {
+            int balance = getRewardPoints();
+            int totalSpent = getRedeemedPointsTotal();
+            if (balance < offer.pointsCost || totalSpent > Integer.MAX_VALUE - offer.pointsCost) {
+                return false;
+            }
+
+            JSONArray previous = readRewardRedemptions();
+            JSONObject record = new JSONObject();
+            JSONArray updated = new JSONArray();
+            try {
+                record.put("id", offer.id);
+                record.put("title", offer.title);
+                record.put("points", offer.pointsCost);
+                record.put("discount", offer.discountPercent);
+                record.put("time", System.currentTimeMillis());
+                updated.put(record);
+                for (int i = 0; i < previous.length() && updated.length() < MAX_REDEMPTION_HISTORY; i++) {
+                    updated.put(previous.opt(i));
+                }
+            } catch (JSONException e) {
+                return false;
+            }
+
+            // commit() reports persistence success before the UI confirms redemption.
+            return preferences.edit()
+                    .putInt(KEY_POINTS, balance - offer.pointsCost)
+                    .putInt(KEY_REDEEMED_POINTS, totalSpent + offer.pointsCost)
+                    .putString(KEY_REDEMPTION_HISTORY, updated.toString())
+                    .commit();
+        }
+    }
+
+    private JSONArray readRewardRedemptions() {
+        try {
+            return new JSONArray(preferences.getString(KEY_REDEMPTION_HISTORY, "[]"));
+        } catch (JSONException ignored) {
+            return new JSONArray();
+        }
     }
 
     public int getStreakDays() {
