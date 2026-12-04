@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="plan_icon_peach">#B3806E</color>
+    <color name="plan_icon_rose">#AC7C93</color>
+    <color name="plan_icon_lavender">#9280B3</color>
+    <color name="plan_icon_sky">#7397B5</color>
+    <color name="plan_icon_mint">#6F9783</color>
+    <color name="plan_icon_sage">#849367</color>
+    <color name="plan_icon_honey">#A98C5B</color>
+    <color name="plan_icon_periwinkle">#848DB5</color>
+    <color name="plan_icon_aqua">#6F99A1</color>
+    <color name="plan_icon_blush">#B57F86</color>
+</resources>

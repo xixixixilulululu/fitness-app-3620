@@ -1,3 +1,318 @@
+<<<<<<< HEAD
 <resources>
     <string name="app_name">Flourish</string>
 </resources>
+=======
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fitness App 3620</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_my_plan">My Plan</string>
+    <string name="nav_rewards">Rewards</string>
+
+    <string name="home_title">Today</string>
+    <string name="home_subtitle">Keep your plan moving, one workout at a time.</string>
+    <string name="active_plan">Active plan</string>
+    <string name="no_active_plan">No plan saved yet</string>
+    <string name="no_active_plan_detail">Build a personal plan or follow a sample trainer plan to get started.</string>
+    <string name="open_my_plan">Open My Plan</string>
+    <string name="todays_workout">Today’s workout</string>
+    <string name="workout_ready">Your next workout is ready.</string>
+    <string name="complete_workout">Complete workout</string>
+    <string name="completed_today">Completed today</string>
+    <string name="already_completed_today">Today’s workout is already complete.</string>
+    <string name="workout_completed_message">Workout complete! You earned 10 points.</string>
+    <string name="weekly_progress">Weekly progress</string>
+    <string name="weekly_progress_format">%1$d of %2$d workouts completed</string>
+    <string name="plan_summary_format">%1$d days/week • %2$d minutes • %3$s</string>
+    <string name="workout_session_format">%1$s • Session %2$d</string>
+    <string name="workout_detail_format">%1$s • %2$d min</string>
+    <string name="trainer_summary_format">%1$s • %2$s</string>
+
+    <string name="my_plan_title">My Plan</string>
+    <string name="current_plan">Current plan</string>
+    <string name="edit_current_plan">Edit current plan</string>
+    <string name="plan_updated">Your plan changes were saved.</string>
+    <string name="confirm_update_plan_title">Update your plan?</string>
+    <string name="confirm_update_plan_message">Your workout settings and recommended routine will be updated. Completed workouts, reward points and streaks will remain saved.</string>
+    <string name="confirm_update_plan_action">Update plan</string>
+    <string name="build_your_plan">Build your plan</string>
+    <string name="featured_trainer_plans">Featured trainer plans</string>
+    <string name="featured_trainer_detail">Follow one of three clearly labeled sample trainer routines.</string>
+    <string name="view_trainer_plans">View trainer plans</string>
+    <string name="workout_music">Workout music</string>
+    <string name="workout_music_detail">Choose a complete licensed track matched to low, moderate, or high intensity.</string>
+    <string name="choose_music">Choose music</string>
+    <string name="selected_music_format">Selected music: %1$s</string>
+
+    <string name="rewards_title">Rewards</string>
+    <string name="rewards_subtitle">Small wins add up. Complete workouts to build momentum.</string>
+    <string name="reward_points">Points</string>
+    <string name="completed_workouts">Completed workouts</string>
+    <string name="current_streak">Current streak</string>
+    <string name="points_format">%1$d pts</string>
+    <string name="count_format">%1$d</string>
+    <plurals name="days_format">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="streak_placeholder">0 days</string>
+    <string name="next_milestone">Next milestone</string>
+    <string name="milestone_first">Complete your first workout</string>
+    <string name="milestone_three">Complete 3 workouts</string>
+    <string name="milestone_week">Complete 7 workouts</string>
+    <string name="milestone_consistency">Keep building your consistency</string>
+
+    <string name="back">Back</string>
+    <string name="continue_label">Continue</string>
+    <string name="see_recommendation">See recommendation</string>
+    <string name="step_format">Step %1$d of 4</string>
+
+    <string name="step_goal_title">What is your main goal?</string>
+    <string name="step_goal_detail">Choose one goal, a focus area, and how long you want to follow the plan.</string>
+    <string name="goal_label">Goal</string>
+    <string name="goal_fat_loss">Fat loss</string>
+    <string name="goal_build_muscle">Build muscle</string>
+    <string name="goal_stay_fit">Stay fit</string>
+    <string name="focus_area_label">Focus area</string>
+    <string name="focus_full_body">Full body</string>
+    <string name="focus_upper_body">Upper body</string>
+    <string name="focus_lower_body">Lower body</string>
+    <string name="focus_core">Core</string>
+    <string name="focus_cardio">Cardio</string>
+    <string name="timeframe_label">Timeframe</string>
+    <string name="weeks_2">2 weeks</string>
+    <string name="weeks_4">4 weeks</string>
+    <string name="weeks_6">6 weeks</string>
+    <string name="weeks_8">8 weeks</string>
+
+    <string name="step_intensity_title">Choose your intensity</string>
+    <string name="step_intensity_detail">Pick the level you can follow consistently. You can change it later.</string>
+    <string name="intensity_low">Low</string>
+    <string name="intensity_low_detail">Gentle movement and recovery-friendly sessions</string>
+    <string name="intensity_moderate">Moderate</string>
+    <string name="intensity_moderate_detail">Steady effort with manageable challenges</string>
+    <string name="intensity_high">High</string>
+    <string name="intensity_high_detail">Demanding sessions with more recovery needs</string>
+
+    <string name="step_schedule_title">Set your schedule</string>
+    <string name="step_schedule_detail">Choose a weekly frequency and a session length that fits your routine.</string>
+    <string name="days_per_week_label">Days per week</string>
+    <string name="days_2">2 days</string>
+    <string name="days_3">3 days</string>
+    <string name="days_4">4 days</string>
+    <string name="days_5">5 days</string>
+    <string name="days_6">6 days</string>
+    <string name="session_duration_label">Session duration</string>
+    <string name="minutes_15">15 min</string>
+    <string name="minutes_30">30 min</string>
+    <string name="minutes_45">45 min</string>
+    <string name="minutes_60">60 min</string>
+
+    <string name="step_equipment_title">What can you use?</string>
+    <string name="step_equipment_detail">Select every item you have, then choose your available workout space.</string>
+    <string name="equipment_label">Equipment</string>
+    <string name="equipment_none">No equipment</string>
+    <string name="equipment_mat">Yoga mat</string>
+    <string name="equipment_bands">Resistance bands</string>
+    <string name="equipment_dumbbells">Dumbbells</string>
+    <string name="space_label">Workout space</string>
+    <string name="space_dorm">Dorm / very small space</string>
+    <string name="space_small_room">Small room</string>
+    <string name="space_large">Large indoor / outdoor space</string>
+
+    <string name="error_choose_goal">Choose one main goal.</string>
+    <string name="error_choose_focus">Choose one focus area.</string>
+    <string name="error_choose_timeframe">Choose a timeframe.</string>
+    <string name="error_choose_intensity">Choose an intensity.</string>
+    <string name="error_choose_days">Choose your days per week.</string>
+    <string name="error_choose_duration">Choose a session duration.</string>
+    <string name="error_choose_equipment">Choose No equipment or at least one available item.</string>
+    <string name="error_choose_space">Choose your workout space.</string>
+
+    <string name="recommendation_title">Your recommended plan</string>
+    <string name="recommendation_subtitle">This match uses clear preset rules based on your answers—not AI.</string>
+    <string name="match_format">%1$d%% match</string>
+    <string name="closest_match_format">Closest match • %1$d%%</string>
+    <string name="why_it_fits">Why it fits</string>
+    <string name="weekly_schedule">Weekly schedule</string>
+    <string name="recommendation_details_format">%1$d weeks • %2$d days/week • %3$d minutes • %4$s</string>
+    <string name="save_this_plan">Save this plan</string>
+    <string name="plan_saved">Plan saved. It is now visible on Home.</string>
+    <string name="start_over">Change my answers</string>
+    <string name="explore_trainers">Explore trainer plans</string>
+    <string name="open_music">Open workout music</string>
+    <string name="missing_recommendation">The recommendation could not be loaded. Please build your plan again.</string>
+
+    <string name="trainer_title">Featured Trainer Plans</string>
+    <string name="trainer_subtitle">Meet our virtual guest coaches and explore their weekly training plans.</string>
+    <string name="trainer_disclaimer">Illustrative data only. Results vary, and body measurements alone should not determine a workout plan.</string>
+    <string name="trainer_profile_metrics_format">Height: %1$d cm (%2$d ft %3$d in)\nIllustrative progress: %4$.0f kg (%5$d lb) → %6$.0f kg (%7$d lb)\nExample journey: %8$d days</string>
+    <string name="trainer_maya">Maya Chen</string>
+    <string name="trainer_maya_role">Team Guest Coach • Cardio &amp; Mobility</string>
+    <string name="trainer_maya_image_description">Illustrated portrait of fictional profile Maya Chen</string>
+    <string name="trainer_maya_plan">Lean &amp; Energized</string>
+    <string name="trainer_maya_detail">Fat loss • Moderate • 4 days/week • 30 minutes • Mat or bands</string>
+    <string name="trainer_maya_description">Balanced cardio, strength, and mobility for steady energy.</string>
+    <string name="trainer_schedule_label">Weekly schedule</string>
+    <string name="trainer_maya_schedule">Mon — Cardio circuit\nTue — Full-body strength\nThu — Low-impact intervals\nSat — Mobility and core</string>
+    <string name="trainer_jordan">Jordan Brooks</string>
+    <string name="trainer_jordan_role">Team Guest Coach • Small-Space Strength</string>
+    <string name="trainer_jordan_image_description">Illustrated portrait of fictional profile Jordan Brooks</string>
+    <string name="trainer_jordan_plan">Dorm Strength</string>
+    <string name="trainer_jordan_detail">Build muscle • Moderate • 3 days/week • 35 minutes • Bands or dumbbells</string>
+    <string name="trainer_jordan_description">A compact-space strength routine with simple progressions.</string>
+    <string name="trainer_jordan_schedule">Mon — Upper-body strength\nWed — Lower-body strength\nFri — Full-body circuit</string>
+    <string name="trainer_alex">Alex Rivera</string>
+    <string name="trainer_alex_role">Team Guest Coach • Strength &amp; Power</string>
+    <string name="trainer_alex_image_description">Illustrated portrait of fictional profile Alex Rivera</string>
+    <string name="trainer_alex_plan">Power Builder</string>
+    <string name="trainer_alex_detail">Build muscle • High • 5 days/week • 50 minutes • Dumbbells</string>
+    <string name="trainer_alex_description">A higher-intensity split for users ready for longer sessions.</string>
+    <string name="trainer_alex_schedule">Mon — Upper power\nTue — Lower power\nWed — Core and mobility\nFri — Push and pull\nSat — Full-body challenge</string>
+    <string name="follow_this_plan">Follow this sample plan</string>
+    <string name="trainer_plan_saved">Trainer plan saved and set as your active plan.</string>
+
+    <string name="music_title">Workout Music</string>
+    <string name="music_subtitle">Play a built-in track or add a YouTube song to your workout.</string>
+    <string name="music_focus">Focus — Deliberate Thought</string>
+    <string name="music_focus_detail">Kevin MacLeod • 69 BPM • 2:57 • Low intensity</string>
+    <string name="music_energy">Energy — Brain Dance</string>
+    <string name="music_energy_detail">Kevin MacLeod • 124 BPM • 3:35 • Moderate intensity</string>
+    <string name="music_power">Power — Cloud Dancer</string>
+    <string name="music_power_detail">Kevin MacLeod • 214 BPM • 3:40 • High intensity</string>
+    <string name="music_license_notice">Music by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0.</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="music_selected_badge">Selected</string>
+    <string name="music_recommended_badge">Recommended for your active plan</string>
+    <string name="music_selected_recommended_badge">Selected • Recommended for your active plan</string>
+    <string name="music_selected_status">Selected: %1$s • Tap Play to start</string>
+    <string name="music_selected_stopped_status">Selected: %1$s • Playback stopped</string>
+    <string name="stop_music">Stop music</string>
+    <string name="now_playing_format">Now playing: %1$s</string>
+    <string name="music_paused_status">Paused: %1$s</string>
+    <string name="music_workout_time_format">Workout time • %1$s</string>
+    <string name="music_stopped">Music stopped</string>
+    <string name="music_unavailable">This music track is unavailable.</string>
+    <string name="content_back">Go back</string>
+
+    <!-- Profile: stored locally, independently of selected workout plan. -->
+    <string name="nav_profile">Profile</string>
+    <string name="profile_title">My Profile</string>
+    <string name="profile_subtitle">Keep your details and progress photos in one place.</string>
+    <string name="profile_details">Personal details</string>
+    <string name="profile_name_label">Name</string>
+    <string name="profile_weight_label">Current weight</string>
+    <string name="profile_weight_unit">lbs</string>
+    <string name="profile_height_label">Height</string>
+    <string name="profile_height_unit">in</string>
+    <string name="profile_height_required">Enter your height in inches.</string>
+    <string name="profile_height_error">Enter a height between 20 and 100 inches.</string>
+    <string name="profile_height_help">Enter total inches (e.g., 70 for 5 ft 10 in).</string>
+    <string name="profile_goal_label">Fitness goal</string>
+    <string name="profile_goal_help">Choose your fitness objective; target weight is a separate field.</string>
+    <string name="profile_goal_select_error">Select a fitness goal from the list.</string>
+    <string name="profile_goal_lose_weight">Lose Weight</string>
+    <string name="profile_goal_gain_weight">Gain Weight</string>
+    <string name="profile_goal_maintain_weight">Maintain Weight</string>
+    <string name="profile_goal_build_muscle">Build Muscle</string>
+    <string name="profile_goal_endurance">Improve Endurance</string>
+    <string name="profile_goal_general">General Fitness</string>
+    <string-array name="profile_goal_options">
+        <item>@string/profile_goal_lose_weight</item>
+        <item>@string/profile_goal_gain_weight</item>
+        <item>@string/profile_goal_maintain_weight</item>
+        <item>@string/profile_goal_build_muscle</item>
+        <item>@string/profile_goal_endurance</item>
+        <item>@string/profile_goal_general</item>
+    </string-array>
+    <string name="profile_target_weight_label">Target weight (optional)</string>
+    <string name="profile_target_weight_help">Shown only for weight goals; enter your goal weight in pounds.</string>
+    <string name="profile_target_weight_error">Enter a valid target weight in lbs.</string>
+    <string name="profile_lifestyle_label">Lifestyle</string>
+    <string name="profile_lifestyle_help">Select your usual activity level.</string>
+    <string-array name="profile_lifestyle_options">
+        <item>Sedentary</item>
+        <item>Lightly Active</item>
+        <item>Moderately Active</item>
+        <item>Very Active</item>
+        <item>Extremely Active</item>
+    </string-array>
+    <string name="profile_save">Save profile</string>
+    <string name="profile_saved">Profile saved on this device.</string>
+    <string name="profile_weight_error">Enter a valid weight in lbs.</string>
+    <string name="profile_photos_title">Progress photos</string>
+    <string name="profile_photos_hint">Select a before and an after photo from your device.</string>
+    <string name="profile_before">Before</string>
+    <string name="profile_after">After</string>
+    <string name="profile_before_description">Before progress photo</string>
+    <string name="profile_after_description">After progress photo</string>
+    <string name="profile_choose_photo">Choose photo</string>
+    <string name="profile_photo_permission_error">Could not keep permission to access this photo.</string>
+    <string name="profile_photo_load_error">The selected photo could not be opened.</string>
+
+    <!-- Profile upgrades: weight diary and connecting profile to existing screens. -->
+    <string name="home_greeting">Hi, %1$s!</string>
+    <string name="home_profile_title">Your fitness profile</string>
+    <string name="home_profile_empty">Add your current weight, height, and goals in Profile.</string>
+    <string name="home_profile_height">Height: %1$s in</string>
+    <string name="home_profile_weight">Weight: %1$s lbs</string>
+    <string name="home_profile_target_weight">Target: %1$s lbs</string>
+    <string name="home_profile_goal">Goal: %1$s</string>
+    <string name="home_open_profile">Edit Profile</string>
+    <string name="home_goal_to_lose">%1$.1f lbs to lose to reach your target</string>
+    <string name="home_goal_to_gain">%1$.1f lbs to gain to reach your target</string>
+    <string name="home_goal_to_maintain">%1$.1f lbs from your maintenance target</string>
+    <string name="home_goal_target_reached">Weight target reached.</string>
+    <string name="home_activity_empty">0 workouts completed · 0 points · 0-day recorded streak</string>
+    <string name="home_activity_summary">%1$d workouts completed · %2$d points · %3$d-day recorded streak</string>
+    <string name="profile_current_plan_title">Your active workout plan</string>
+    <string name="profile_weight_history_title">Weight history</string>
+    <string name="profile_weight_help">Enter your weight above and tap Log weight. Each entry includes the date and time.</string>
+    <string name="profile_log_weight">Log weight</string>
+    <string name="profile_weight_logged">Weight logged on this device.</string>
+    <string name="profile_weight_required">Enter your weight before logging it.</string>
+    <string name="profile_weight_empty">No weight entries yet.</string>
+    <string name="profile_weight_no_change">Log your weight to track changes over time.</string>
+    <string name="profile_weight_change_format">Change since first log: %1$+.1f lbs</string>
+    <string name="profile_remove_photo">Remove photo</string>
+    <string name="profile_photo_removed">Photo removed from Profile.</string>
+
+    <!-- Workout diary: created when a workout is actually completed. -->
+    <string name="workout_diary_history_title">Workout history</string>
+    <string name="workout_diary_empty">No workout sessions recorded yet. Complete a workout to start your diary.</string>
+    <string name="workout_diary_view_all">View all workouts</string>
+    <string name="workout_diary_complete_title">Complete this workout?</string>
+    <string name="workout_diary_complete_message">You’ll earn 10 points. Add an optional note about how your workout went.</string>
+    <string name="workout_diary_note_hint">Notes (optional)</string>
+    <string name="workout_diary_save_completion">Save workout</string>
+    <string name="workout_diary_full_subtitle">Your latest 100 logged sessions, newest first.</string>
+    <string name="workout_diary_older_note">Earlier workout totals remain saved, but past sessions are not retroactively added to this diary.</string>
+
+    <!-- Exercise tracker: suggested templates, not the trainer's prescribed exercise list. -->
+    <string name="tracker_title">Workout tracker</string>
+    <string name="tracker_start_workout">Start workout</string>
+    <string name="tracker_sample_exercises_note">Suggested exercise template for this session. Your plan provides session names, not exact exercises. Adjust exercises to your ability.</string>
+    <string name="tracker_progress_format">%1$d of %2$d sets complete</string>
+    <string name="tracker_exercise_target_format">%1$d sets · %2$s per set</string>
+    <string name="tracker_set_target">Set %1$d — %2$s</string>
+    <string name="tracker_set_number">Set %1$d</string>
+    <string name="tracker_actual_hint">Actual</string>
+    <string name="tracker_actual_description">Actual count for %1$s set %2$d</string>
+    <string name="tracker_timer_title">Workout timer</string>
+    <string name="tracker_start_timer">Start timer</string>
+    <string name="tracker_pause_timer">Pause timer</string>
+    <string name="tracker_rest_title">Rest timer (60 seconds)</string>
+    <string name="tracker_start_rest">Start / restart 60-second rest</string>
+    <string name="tracker_rest_complete">Rest complete</string>
+    <string name="tracker_complete_workout">Finish &amp; save workout</string>
+    <string name="tracker_confirm_title">Save completed workout?</string>
+    <string name="tracker_confirm_message">Your exercises, duration, and optional note will be saved to Workout History. Completing the session awards 10 points once today.</string>
+    <string name="tracker_save_workout">Save workout</string>
+    <string name="tracker_session_changed">This workout is no longer available. Return to Home.</string>
+    <string name="tracker_history_duration">Duration: %1$s</string>
+    <string name="tracker_history_exercises">Exercises &amp; sets</string>
+</resources>
+>>>>>>> 05e38bf53c57b1a14ae794cc08de1ed979c62f16

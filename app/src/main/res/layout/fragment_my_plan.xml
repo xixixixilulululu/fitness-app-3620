@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_page"
+        android:paddingTop="@dimen/space_page"
+        android:paddingEnd="@dimen/space_page"
+        android:paddingBottom="@dimen/space_xl">
+
+        <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            app:christmasDecoration="pennants" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/my_plan_title"
+                android:textAppearance="@style/TextAppearance.Fitness.PageTitle" />
+
+            <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+                android:layout_width="48dp"
+                android:layout_height="30dp"
+                android:layout_gravity="end|center_vertical"
+                app:christmasDecoration="titleStar" />
+        </FrameLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/workout_avatar_title"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/workout_avatar_instruction"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/workout_avatar_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    app:chipSpacingHorizontal="@dimen/space_xs"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_male"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/workout_avatar_male" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_female"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/workout_avatar_female" />
+
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:id="@+id/avatar_training_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/workout_avatar_height"
+                    android:layout_marginTop="@dimen/space_md">
+
+                    <edu.kean.fitnessapp.ui.plan.WorkoutAvatarView
+                        android:id="@+id/workout_avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no" />
+
+                    <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:christmasDecoration="avatarStage" />
+
+                </FrameLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/workout_avatar_focus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    app:chipSpacingHorizontal="@dimen/space_xs"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_upper"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_upper_body"
+                        app:chipIcon="@drawable/ic_fitness_center" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_core"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_core"
+                        app:chipIcon="@drawable/ic_core_target" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/workout_avatar_lower"
+                        style="@style/Widget.Fitness.AvatarChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_lower_body"
+                        app:chipIcon="@drawable/ic_walk" />
+
+                </com.google.android.material.chip.ChipGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/arm_exercises_button"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/arm_exercises_open"
+                        android:textAllCaps="false"
+                        android:textColor="@color/color_primary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/leg_exercises_button"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/leg_exercises_open"
+                        android:textAllCaps="false"
+                        android:textColor="@color/color_primary" />
+
+                </LinearLayout>
+
+                <edu.kean.fitnessapp.ui.plan.MuscleExercisePicker
+                    android:id="@+id/muscle_exercise_picker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/build_plan_button"
+                    style="@style/Widget.Fitness.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/build_your_plan" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/workout_avatar_edit_measurements"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target"
+                    android:text="@string/workout_avatar_edit_measurements"
+                    android:textAllCaps="false"
+                    android:textColor="@color/color_primary" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <edu.kean.fitnessapp.ui.plan.MyPlanChristmasView
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/space_section"
+            app:christmasDecoration="cardGap" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fitness.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/color_selection">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_page">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/current_plan"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <TextView
+                    android:id="@+id/my_plan_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/no_active_plan"
+                    android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                <TextView
+                    android:id="@+id/my_plan_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/no_active_plan_detail"
+                    android:textAppearance="@style/TextAppearance.Fitness.Body" />
+
+                <!-- Exercise Tracker branch:
+                     Keep the Edit Current Plan button. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_plan_button"
+                    style="@style/Widget.Fitness.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/edit_current_plan"
+                    android:visibility="gone" />
+
+                <!-- Main branch:
+                     Preserve the workout calendar. -->
+                <edu.kean.fitnessapp.ui.plan.MyPlanCalendarView
+                    android:id="@+id/my_plan_calendar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Fitness.Card"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/space_md"
+                android:layout_weight="1"
+                app:cardBackgroundColor="@color/color_mint">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/trainer_cover"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/my_plan_trainer_cover"
+                        app:layout_constraintDimensionRatio="H,3:2"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <LinearLayout
+                        android:id="@+id/trainer_card_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingTop="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/trainer_cover">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/featured_trainer_plans"
+                            android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/featured_trainer_detail"
+                            android:textAppearance="@style/TextAppearance.Fitness.Metadata"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/trainer_plans_button"
+                        style="@style/Widget.Fitness.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:layout_marginBottom="@dimen/space_md"
+                        android:singleLine="false"
+                        android:text="@string/view_trainer_plans"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/trainer_card_text"
+                        app:layout_constraintVertical_bias="1" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Fitness.Card"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/music_cover"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/my_plan_music_cover"
+                        app:layout_constraintDimensionRatio="H,3:2"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <LinearLayout
+                        android:id="@+id/music_card_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingTop="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/music_cover">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/workout_music"
+                            android:textAppearance="@style/TextAppearance.Fitness.SectionTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/workout_music_detail"
+                            android:textAppearance="@style/TextAppearance.Fitness.Metadata"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/selected_music_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:textAppearance="@style/TextAppearance.Fitness.Body"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/music_button"
+                        style="@style/Widget.Fitness.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:layout_marginBottom="@dimen/space_md"
+                        android:singleLine="false"
+                        android:text="@string/choose_music"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/music_card_text"
+                        app:layout_constraintVertical_bias="1" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

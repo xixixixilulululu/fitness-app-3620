@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="youtube_music_heading">YouTube music</string>
+    <string name="youtube_music_handoff">Music opens in YouTube. Return here to save your workout time.</string>
+    <string name="youtube_music_link_hint">YouTube music link</string>
+    <string name="youtube_music_import_action">Save link</string>
+    <string name="youtube_music_invalid_link">Enter a YouTube video link.</string>
+    <string name="youtube_music_imported">Track saved.</string>
+    <string name="youtube_music_already_saved">This track is already in your list.</string>
+    <string name="youtube_music_play">Play on YouTube</string>
+    <string name="youtube_music_play_description">Play %1$s on YouTube</string>
+    <string name="youtube_music_add">Add to today</string>
+    <string name="youtube_music_add_description">Add %1$s to today’s plan</string>
+    <string name="youtube_music_added">Added today</string>
+    <string name="youtube_music_added_description">%1$s was added to today’s plan</string>
+    <string name="youtube_music_added_message">Track added to today’s plan.</string>
+    <string name="youtube_music_already_added">This track is already in today’s plan.</string>
+</resources>

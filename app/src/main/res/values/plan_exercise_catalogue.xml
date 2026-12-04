@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_exercise_self_resisted_biceps_curl">Self-resisted biceps curl</string>
+    <string name="plan_exercise_band_biceps_curl">Band biceps curl</string>
+    <string name="plan_exercise_dumbbell_biceps_curl">Dumbbell biceps curl</string>
+    <string name="plan_exercise_close_grip_wall_push_up">Close-grip wall push-up</string>
+    <string name="plan_exercise_band_overhead_triceps_extension">Band overhead triceps extension</string>
+    <string name="plan_exercise_dumbbell_triceps_kickback">Dumbbell triceps kickback</string>
+    <string name="plan_exercise_self_resisted_wrist_curl">Self-resisted wrist curl</string>
+    <string name="plan_exercise_band_wrist_curl">Band wrist curl</string>
+    <string name="plan_exercise_dumbbell_reverse_wrist_curl">Dumbbell reverse wrist curl</string>
+    <string name="plan_exercise_bodyweight_squat">Bodyweight squat</string>
+    <string name="plan_exercise_band_front_squat">Band front squat</string>
+    <string name="plan_exercise_dumbbell_goblet_squat">Dumbbell goblet squat</string>
+    <string name="plan_exercise_bodyweight_good_morning">Bodyweight good morning</string>
+    <string name="plan_exercise_band_hamstring_curl">Band hamstring curl</string>
+    <string name="plan_exercise_dumbbell_romanian_deadlift">Dumbbell Romanian deadlift</string>
+    <string name="plan_exercise_standing_calf_raise">Standing calf raise</string>
+    <string name="plan_exercise_band_seated_calf_press">Seated band calf press</string>
+    <string name="plan_exercise_dumbbell_standing_calf_raise">Dumbbell standing calf raise</string>
+</resources>
