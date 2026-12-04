@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewards_checkin_title">Daily goal check-in</string>
+    <string name="rewards_checkin_action">I met my goal</string>
+    <string name="rewards_checkin_action_done">Checked in today</string>
+    <string name="rewards_checkin_badge_label">Current badge</string>
+    <string name="rewards_checkin_badge_none">New Journey</string>
+    <string name="rewards_checkin_badge_1">Getting Started</string>
+    <string name="rewards_checkin_badge_7">Week Warrior</string>
+    <string name="rewards_checkin_badge_30">Monthly Champion</string>
+    <string name="rewards_checkin_badge_90">3-Month Legend</string>
+    <string name="rewards_checkin_badge_180">Half-Year Hero</string>
+    <string name="rewards_checkin_badge_365">Yearly Champion</string>
+    <string name="rewards_checkin_all_badges">All badges earned</string>
+
+    <plurals name="rewards_checkin_streak_days">
+        <item quantity="one">%d consecutive check-in day</item>
+        <item quantity="other">%d consecutive check-in days</item>
+    </plurals>
+    <plurals name="rewards_checkin_next_badge_format">
+        <item quantity="one">Next badge · %2$s after %1$d day</item>
+        <item quantity="other">Next badge · %2$s after %1$d days</item>
+    </plurals>
+</resources>
