@@ -11,6 +11,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import edu.kean.fitnessapp.ui.home.HomeFragment;
 import edu.kean.fitnessapp.ui.plan.MyPlanFragment;
 import edu.kean.fitnessapp.ui.rewards.RewardsFragment;
+import edu.kean.fitnessapp.ui.nutrition.NutritionFragment;
 import edu.kean.fitnessapp.ui.profile.ProfileFragment;
 
 public class MainActivity extends AppCompatActivity {
@@ -68,6 +69,8 @@ public class MainActivity extends AppCompatActivity {
             fragment = new MyPlanFragment();
         } else if (itemId == R.id.nav_rewards) {
             fragment = new RewardsFragment();
+        } else if (itemId == R.id.nav_nutrition) {
+            fragment = new NutritionFragment();
         } else if (itemId == R.id.nav_profile) {
             fragment = new ProfileFragment();
         } else {

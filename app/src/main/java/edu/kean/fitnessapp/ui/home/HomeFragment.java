@@ -25,6 +25,8 @@ import edu.kean.fitnessapp.MainActivity;
 import edu.kean.fitnessapp.R;
 import edu.kean.fitnessapp.data.AppPreferences;
 import edu.kean.fitnessapp.data.ProfilePreferences;
+import edu.kean.fitnessapp.data.NutritionPreferences;
+import edu.kean.fitnessapp.data.NutritionMath;
 import edu.kean.fitnessapp.data.PlanRepository;
 import edu.kean.fitnessapp.data.TrainerRepository;
 import edu.kean.fitnessapp.model.TrainerPlan;
@@ -57,6 +59,11 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        view.findViewById(R.id.home_open_nutrition_button).setOnClickListener(v -> {
+            if (requireActivity() instanceof MainActivity) {
+                ((MainActivity) requireActivity()).selectNavigationItem(R.id.nav_nutrition);
+            }
+        });
         preferences = new AppPreferences(requireContext());
         homeTitle = view.findViewById(R.id.home_title_text);
         homeProfileSummary = view.findViewById(R.id.home_profile_summary);
@@ -148,6 +155,14 @@ public class HomeFragment extends Fragment {
         homeProfileSummary.setText(summary.length() == 0
                 ? getString(R.string.home_profile_empty) : summary.toString());
         updateWeightGoalProgress(goal, weight, target);
+        NutritionPreferences foodJournal = new NutritionPreferences(requireContext());
+        String today = NutritionPreferences.dateKey(new java.util.Date());
+        NutritionMath.Totals foodTotals = foodJournal.getTotals(today);
+        TextView nutritionSummary = requireView().findViewById(R.id.home_nutrition_summary);
+        nutritionSummary.setText(foodJournal.getMealsForDay(today).isEmpty()
+                ? getString(R.string.home_nutrition_empty)
+                : getString(R.string.home_nutrition_summary, foodTotals.calories,
+                        NutritionMath.grams(foodTotals.protein), foodJournal.getWaterOz(today)));
         activitySummaryText.setText(getString(R.string.home_activity_summary,
                 preferences.getCompletedWorkouts(), preferences.getRewardPoints(),
                 preferences.getStreakDays()));

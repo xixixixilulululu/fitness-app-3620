@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_nutrition">Nutrition</string>
+    <string name="nutrition_title">Nutrition</string>
+    <string name="nutrition_subtitle">Track meals, macros and water alongside your training.</string>
+    <string name="nutrition_connected_title">Your fitness context</string>
+    <string name="nutrition_no_goal">No profile goal selected</string>
+    <string name="nutrition_no_plan">No active workout plan</string>
+    <string name="nutrition_context_format">Profile: %1$s\nWorkout plan: %2$s\nAvailable rewards: %3$d points</string>
+    <string name="nutrition_open_rewards">View workout rewards</string>
+    <string name="nutrition_today">Today</string>
+    <string name="nutrition_previous">Previous</string>
+    <string name="nutrition_next">Next</string>
+    <string name="nutrition_go_today">Return to today</string>
+    <string name="nutrition_daily_summary">Daily nutrition summary</string>
+    <string name="nutrition_calories_format">%1$d kcal consumed</string>
+    <string name="nutrition_target_format">Daily calorie target: %1$d kcal</string>
+    <string name="nutrition_goal_unset">No target set</string>
+    <string name="nutrition_macros_format">Protein: %1$s g / %4$s g\nCarbs: %2$s g / %5$s g\nFat: %3$s g / %6$s g</string>
+    <string name="nutrition_water_format">Water: %1$d fl oz • %2$s</string>
+    <string name="nutrition_water_goal">Goal: %1$d fl oz</string>
+    <string name="nutrition_add_water">+8 fl oz water</string>
+    <string name="nutrition_undo_water">Undo 8 fl oz</string>
+    <string name="nutrition_set_goals">Set daily targets</string>
+    <string name="nutrition_goals_explainer">Choose your own optional daily targets. Leave blank to disable a target. The app does not calculate medical or personalized nutrition requirements.</string>
+    <string name="nutrition_goal_calories">Calories (kcal)</string>
+    <string name="nutrition_goal_protein">Protein (g)</string>
+    <string name="nutrition_goal_carbs">Carbs (g)</string>
+    <string name="nutrition_goal_fat">Fat (g)</string>
+    <string name="nutrition_goal_water">Water (fl oz)</string>
+    <string name="nutrition_save_goals">Save targets</string>
+    <string name="nutrition_invalid_goals">Enter valid nonnegative targets within reasonable limits.</string>
+    <string name="nutrition_add_meal">Log a meal or snack</string>
+    <string name="nutrition_food_name">Food name</string>
+    <string name="nutrition_food_calories">Calories (kcal)</string>
+    <string name="nutrition_food_protein">Protein (g)</string>
+    <string name="nutrition_food_carbs">Carbs (g)</string>
+    <string name="nutrition_food_fat">Fat (g)</string>
+    <string name="nutrition_save_meal">Save food entry</string>
+    <string name="nutrition_manual_data_note">Use amounts from a nutrition label or verified database. Blank macro fields count as zero. These entries do not earn extra workout points.</string>
+    <string name="nutrition_invalid_meal">Enter a food name and valid nonnegative nutrition values.</string>
+    <string name="nutrition_saved">Food added to your journal.</string>
+    <string name="nutrition_logged_meals">Meals for this day</string>
+    <string name="nutrition_no_meals">No food entries for this day yet.</string>
+    <string name="nutrition_meal_summary">%1$d kcal • P %2$s g • C %3$s g • F %4$s g</string>
+    <string name="nutrition_delete">Delete</string>
+    <string name="nutrition_delete_title">Delete this food entry?</string>
+    <string name="home_nutrition_title">Today’s nutrition</string>
+    <string name="home_nutrition_empty">No meals logged yet today.</string>
+    <string name="home_nutrition_summary">%1$d kcal • Protein %2$s g • Water %3$d fl oz</string>
+    <string name="home_open_nutrition">Open Nutrition</string>
+    <string-array name="nutrition_meal_types">
+        <item>Breakfast</item>
+        <item>Lunch</item>
+        <item>Dinner</item>
+        <item>Snack</item>
+    </string-array>
+</resources>
