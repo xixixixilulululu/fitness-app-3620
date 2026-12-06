@@ -14,6 +14,8 @@ import java.util.Locale;
 /** Local profile details and weight log, independent of workout-plan settings. */
 public final class ProfilePreferences {
     private static final String FILE = "fitness_profile_preferences";
+    private static final String AVATAR_FILE = "fitness_avatar_preferences";
+    private static final String KEY_FEMALE_AVATAR = "female_avatar";
     private static final String KEY_NAME = "profile_name";
     private static final String KEY_HEIGHT = "profile_height_cm";
     private static final String KEY_WEIGHT = "profile_weight_kg";
@@ -28,15 +30,26 @@ public final class ProfilePreferences {
     private static final int MAX_WEIGHT_ENTRIES = 100;
 
     private final SharedPreferences data;
+    private final SharedPreferences avatar;
 
     public ProfilePreferences(Context context) {
-        data = context.getApplicationContext()
-                .getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        Context application = context.getApplicationContext();
+        data = application.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        avatar = application.getSharedPreferences(AVATAR_FILE, Context.MODE_PRIVATE);
     }
 
     public String getName() { return data.getString(KEY_NAME, ""); }
     public String getHeightCm() { return data.getString(KEY_HEIGHT, ""); }
     public String getWeightKg() { return data.getString(KEY_WEIGHT, ""); }
+
+    /** Uses the existing My Plan choice so the two screens share the same stored value. */
+    public boolean isFemaleAvatar() {
+        return avatar.getBoolean(KEY_FEMALE_AVATAR, false);
+    }
+
+    public void setFemaleAvatar(boolean female) {
+        avatar.edit().putBoolean(KEY_FEMALE_AVATAR, female).apply();
+    }
 
     // Keep old saved kg/cm values intact and convert only at the UI boundary.
     public String getWeightLbs() { return metricToDisplay(getWeightKg(), KG_PER_LB); }

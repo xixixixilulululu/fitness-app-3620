@@ -1,9 +1,7 @@
 package edu.kean.fitnessapp.ui.plan;
 
 import android.app.DatePickerDialog;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -31,8 +29,6 @@ import edu.kean.fitnessapp.model.PlanSelection;
 import edu.kean.fitnessapp.ui.plan.MuscleExercisePicker.Region;
 
 public class MyPlanFragment extends Fragment {
-    private static final String AVATAR_PREFERENCES = "fitness_avatar_preferences";
-    private static final String KEY_FEMALE_AVATAR = "female_avatar";
     private static final String STATE_AVATAR_FOCUS = "avatar_focus";
     private static final String STATE_AVATAR_ROTATION = "avatar_rotation";
     private static final String STATE_EXERCISE_REGION = "exercise_region";
@@ -47,6 +43,7 @@ public class MyPlanFragment extends Fragment {
     private TextView selectedMusic;
     private View editPlanButton;
     private WorkoutAvatarView avatar;
+    private ChipGroup avatarStyleChoice;
     private ChipGroup avatarFocus;
     private TextView armExercisesButton;
     private TextView legExercisesButton;
@@ -89,7 +86,17 @@ public class MyPlanFragment extends Fragment {
         muscleExercisePicker = view.findViewById(R.id.muscle_exercise_picker);
         editMeasurements = view.findViewById(R.id.workout_avatar_edit_measurements);
         calendar = view.findViewById(R.id.my_plan_calendar);
-        initializeAvatarStyle(view.findViewById(R.id.workout_avatar_style));
+        avatarStyleChoice = view.findViewById(R.id.workout_avatar_style);
+        avatarStyleChoice.setSaveFromParentEnabled(false);
+        refreshAvatarStyle();
+        avatarStyleChoice.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int selected = group.getCheckedChipId();
+            if (selected != View.NO_ID) {
+                boolean female = selected == R.id.workout_avatar_female;
+                profile.setFemaleAvatar(female);
+                showAvatarStyle(female);
+            }
+        });
 
         avatar.setOnFocusSelectedListener(this::selectAvatarFocus);
         avatar.setOnArmSelectedListener(() -> openMuscleExercises(Region.ARM));
@@ -184,19 +191,15 @@ public class MyPlanFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private void initializeAvatarStyle(ChipGroup styles) {
-        SharedPreferences savedStyle = requireContext().getSharedPreferences(
-                AVATAR_PREFERENCES, Context.MODE_PRIVATE);
-        boolean female = savedStyle.getBoolean(KEY_FEMALE_AVATAR, false);
-        styles.check(female ? R.id.workout_avatar_female : R.id.workout_avatar_male);
+    private void refreshAvatarStyle() {
+        boolean female = profile.isFemaleAvatar();
+        avatarStyleChoice.check(female ? R.id.workout_avatar_female : R.id.workout_avatar_male);
+        showAvatarStyle(female);
+    }
+
+    private void showAvatarStyle(boolean female) {
         avatar.setAvatarStyle(female ? WorkoutAvatarView.AvatarStyle.FEMALE
                 : WorkoutAvatarView.AvatarStyle.MALE);
-        styles.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            boolean femaleSelected = group.getCheckedChipId() == R.id.workout_avatar_female;
-            avatar.setAvatarStyle(femaleSelected ? WorkoutAvatarView.AvatarStyle.FEMALE
-                    : WorkoutAvatarView.AvatarStyle.MALE);
-            savedStyle.edit().putBoolean(KEY_FEMALE_AVATAR, femaleSelected).apply();
-        });
     }
 
     private void toggleMuscleExercises(Region region) {
@@ -282,6 +285,7 @@ public class MyPlanFragment extends Fragment {
     }
 
     private void refresh() {
+        refreshAvatarStyle();
         // Preset trainer routines are read-only; only personal plans can be edited.
         editPlanButton.setVisibility(preferences.hasActivePlan()
                 && AppPreferences.SOURCE_PERSONAL.equals(preferences.getPlanSource())

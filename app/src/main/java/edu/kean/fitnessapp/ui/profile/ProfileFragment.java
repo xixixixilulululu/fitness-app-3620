@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
@@ -42,6 +43,7 @@ public class ProfileFragment extends Fragment {
     private TextInputEditText nameInput;
     private TextInputEditText weightInput;
     private TextInputEditText heightInput;
+    private ChipGroup genderInput;
     private MaterialAutoCompleteTextView goalInput;
     private TextInputEditText targetWeightInput;
     private TextInputLayout targetWeightContainer;
@@ -77,6 +79,16 @@ public class ProfileFragment extends Fragment {
         nameInput = view.findViewById(R.id.profile_name);
         weightInput = view.findViewById(R.id.profile_weight);
         heightInput = view.findViewById(R.id.profile_height);
+        genderInput = view.findViewById(R.id.profile_gender);
+        // Reload the persisted selection instead of restoring a potentially stale view state.
+        genderInput.setSaveFromParentEnabled(false);
+        refreshGenderSelection();
+        genderInput.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int selected = group.getCheckedChipId();
+            if (selected != View.NO_ID) {
+                preferences.setFemaleAvatar(selected == R.id.profile_gender_female);
+            }
+        });
         goalInput = view.findViewById(R.id.profile_goal);
         targetWeightInput = view.findViewById(R.id.profile_target_weight);
         targetWeightContainer = view.findViewById(R.id.profile_target_weight_container);
@@ -157,9 +169,15 @@ public class ProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (preferences != null) {
+            refreshGenderSelection();
             refreshProgress();
             refreshPhotoPreviews();
         }
+    }
+
+    private void refreshGenderSelection() {
+        genderInput.check(preferences.isFemaleAvatar()
+                ? R.id.profile_gender_female : R.id.profile_gender_male);
     }
 
     private String textOf(android.widget.TextView field) {

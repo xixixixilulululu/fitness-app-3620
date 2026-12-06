@@ -11,6 +11,9 @@
         android:paddingTop="@dimen/space_section"
         android:paddingEnd="@dimen/space_page"
         android:paddingBottom="@dimen/space_xl">
+
+        <include layout="@layout/christmas_page_header" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/history_back_button"
             style="@style/Widget.Fitness.SecondaryButton"

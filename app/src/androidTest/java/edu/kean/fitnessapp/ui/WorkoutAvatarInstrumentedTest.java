@@ -11,8 +11,9 @@ import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -49,12 +50,14 @@ import java.util.Calendar;
 import edu.kean.fitnessapp.MainActivity;
 import edu.kean.fitnessapp.R;
 import edu.kean.fitnessapp.data.PlanSchedulePreferences;
+import edu.kean.fitnessapp.data.ProfilePreferences;
 import edu.kean.fitnessapp.ui.plan.WorkoutAvatarView;
 
 @RunWith(AndroidJUnit4.class)
 public class WorkoutAvatarInstrumentedTest {
     private Context context;
     private SharedPreferences profileStore;
+    private SharedPreferences avatarStore;
     private Activity activity;
 
     @Before
@@ -62,6 +65,8 @@ public class WorkoutAvatarInstrumentedTest {
         context = ApplicationProvider.getApplicationContext();
         profileStore = context.getSharedPreferences("fitness_profile_preferences", Context.MODE_PRIVATE);
         profileStore.edit().clear().commit();
+        avatarStore = context.getSharedPreferences("fitness_avatar_preferences", Context.MODE_PRIVATE);
+        avatarStore.edit().clear().commit();
 
         Intent intent = new Intent(context, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -77,10 +82,16 @@ public class WorkoutAvatarInstrumentedTest {
         if (profileStore != null) {
             profileStore.edit().clear().commit();
         }
+        if (avatarStore != null) {
+            avatarStore.edit().clear().commit();
+        }
     }
 
     @Test
     public void profileChangesAvatarAndTappingALegPrefillsThePlanBuilder() {
+        profileStore.edit()
+                .putString("profile_goal", context.getString(R.string.profile_goal_general))
+                .commit();
         onView(withId(R.id.nav_my_plan)).perform(click());
         onView(withId(R.id.workout_avatar_edit_measurements))
                 .check(matches(withText(R.string.workout_avatar_add_measurements)));
@@ -88,8 +99,8 @@ public class WorkoutAvatarInstrumentedTest {
 
         onView(withId(R.id.workout_avatar_edit_measurements)).perform(scrollTo(), click());
         onView(withText(R.string.profile_title)).check(matches(isDisplayed()));
-        onView(withId(R.id.profile_height)).perform(scrollTo(), replaceText("190"));
-        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("70"));
+        onView(withId(R.id.profile_height)).perform(scrollTo(), replaceText("74.8"));
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("154.3"));
         onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
         onView(withId(R.id.nav_my_plan)).perform(click());
         onView(withId(R.id.workout_avatar_edit_measurements))
@@ -97,7 +108,7 @@ public class WorkoutAvatarInstrumentedTest {
         Bitmap tallerAvatar = renderAvatar();
 
         onView(withId(R.id.workout_avatar_edit_measurements)).perform(scrollTo(), click());
-        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("104"));
+        onView(withId(R.id.profile_weight)).perform(scrollTo(), replaceText("229.3"));
         onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
         onView(withId(R.id.nav_my_plan)).perform(click());
         Bitmap widerAvatar = renderAvatar();
@@ -143,14 +154,57 @@ public class WorkoutAvatarInstrumentedTest {
     }
 
     @Test
+    public void profileAndMyPlanShareTheRenderedAvatarChoice() {
+        ProfilePreferences profile = new ProfilePreferences(context);
+        String goal = context.getString(R.string.profile_goal_general);
+        profile.saveDetailsImperial("Jamie", "150", "68", goal, "Sedentary", "");
+
+        onView(withId(R.id.nav_my_plan)).perform(click());
+        onView(withId(R.id.workout_avatar_male)).check(matches(isChecked()));
+        Bitmap male = renderAvatar();
+        try {
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_gender_male)).check(matches(isChecked()));
+            onView(withId(R.id.profile_gender_female)).perform(scrollTo(), click());
+            assertTrue(profile.isFemaleAvatar());
+
+            onView(withId(R.id.nav_my_plan)).perform(click());
+            onView(withId(R.id.workout_avatar_female)).check(matches(isChecked()));
+            Bitmap female = renderAvatar();
+            try {
+                assertFalse("Profile selection should change the rendered figure", male.sameAs(female));
+
+                onView(withId(R.id.workout_avatar_male)).perform(scrollTo(), click());
+                Bitmap changedBack = renderAvatar();
+                try {
+                    assertFalse("Changing My Plan should switch the rendered figure back",
+                            female.sameAs(changedBack));
+                } finally {
+                    changedBack.recycle();
+                }
+            } finally {
+                female.recycle();
+            }
+
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_gender_male)).check(matches(isChecked()));
+            assertFalse(profile.isFemaleAvatar());
+            assertEquals("Jamie", profile.getName());
+            assertEquals("68", profile.getHeightInches());
+            assertEquals("150", profile.getWeightLbs());
+            assertEquals(goal, profile.getGoal());
+            assertEquals("Sedentary", profile.getLifestyle());
+        } finally {
+            male.recycle();
+        }
+    }
+
+    @Test
     public void switchAvatarAddArmExerciseOnFutureDateAndMoveIt() {
-        SharedPreferences avatarStore = context.getSharedPreferences(
-                "fitness_avatar_preferences", Context.MODE_PRIVATE);
         SharedPreferences scheduleStore = context.getSharedPreferences(
                 "fitness_plan_schedule", Context.MODE_PRIVATE);
         SharedPreferences appStore = context.getSharedPreferences(
                 "fitness_app_preferences", Context.MODE_PRIVATE);
-        avatarStore.edit().clear().commit();
         scheduleStore.edit().clear().commit();
         appStore.edit().clear().commit();
         try {
@@ -205,7 +259,6 @@ public class WorkoutAvatarInstrumentedTest {
             selectWorkoutDate(revised);
             assertTrue(schedule.getExerciseIds(revised).contains("dumbbell_goblet_squat"));
         } finally {
-            avatarStore.edit().clear().commit();
             scheduleStore.edit().clear().commit();
             appStore.edit().clear().commit();
         }

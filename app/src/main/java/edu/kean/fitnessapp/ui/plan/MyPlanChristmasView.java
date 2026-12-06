@@ -115,7 +115,7 @@ public final class MyPlanChristmasView extends View {
     private void updateSeason() {
         seasonal = Calendar.getInstance().get(Calendar.MONTH) == Calendar.DECEMBER;
         setVisibility(seasonal ? VISIBLE : decoration == CARD_GAP ? INVISIBLE : GONE);
-        if (seasonal && decoration == AVATAR_STAGE && tree == null) {
+        if (seasonal && (decoration == AVATAR_STAGE || decoration == PENNANTS) && tree == null) {
             tree = BitmapFactory.decodeResource(getResources(), R.drawable.my_plan_christmas_tree);
         }
     }
@@ -163,6 +163,7 @@ public final class MyPlanChristmasView extends View {
         switch (decoration) {
             case PENNANTS:
                 drawPennants(canvas);
+                drawHeaderOrnaments(canvas);
                 break;
             case TITLE_STAR:
                 drawTitleStar(canvas, floatOffset);
@@ -225,6 +226,13 @@ public final class MyPlanChristmasView extends View {
 
     private static float stringHeight(float t, float top, float sag) {
         return top + 4f * sag * t * (1f - t);
+    }
+
+    private void drawHeaderOrnaments(Canvas canvas) {
+        float treeX = getLayoutDirection() == LAYOUT_DIRECTION_RTL
+                ? getWidth() - dp(15) : dp(15);
+        drawTree(canvas, treeX, getHeight() - dp(2), dp(19));
+        drawBauble(canvas, 0f);
     }
 
     private void drawTitleStar(Canvas canvas, float offset) {
