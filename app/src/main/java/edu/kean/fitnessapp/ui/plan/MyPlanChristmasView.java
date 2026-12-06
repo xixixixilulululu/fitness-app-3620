@@ -17,6 +17,7 @@ import android.os.Build;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.animation.LinearInterpolator;
 
@@ -32,6 +33,7 @@ public final class MyPlanChristmasView extends View {
     private static final int TITLE_STAR = 1;
     private static final int AVATAR_STAGE = 2;
     private static final int CARD_GAP = 3;
+    private static final int PAGE_EDGES = 4;
 
     private static final int SAGE = Color.rgb(127, 157, 122);
     private static final int PINE = Color.rgb(56, 97, 65);
@@ -48,22 +50,34 @@ public final class MyPlanChristmasView extends View {
     private final Rect visibleArea = new Rect();
     private final RectF destination = new RectF();
     private final ViewTreeObserver.OnScrollChangedListener scrollListener = this::syncAnimation;
+    private final OnLayoutChangeListener pageLayoutListener =
+            (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> layoutPageEdges();
     private final RadialGradient baubleGradient;
 
     @Nullable private Bitmap tree;
     @Nullable private ValueAnimator motion;
+    @Nullable private ViewGroup pageContent;
+    @Nullable private MyPlanChristmasView pageEdges;
     private boolean seasonal;
     private boolean motionEnabled;
     private float phase;
 
     public MyPlanChristmasView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
+        this(context, attrs, readDecoration(context, attrs));
+    }
+
+    private static int readDecoration(Context context, @Nullable AttributeSet attrs) {
         TypedArray attributes = context.obtainStyledAttributes(attrs, R.styleable.MyPlanChristmasView);
         try {
-            decoration = attributes.getInt(R.styleable.MyPlanChristmasView_christmasDecoration, PENNANTS);
+            return attributes.getInt(R.styleable.MyPlanChristmasView_christmasDecoration, PENNANTS);
         } finally {
             attributes.recycle();
         }
+    }
+
+    private MyPlanChristmasView(Context context, @Nullable AttributeSet attrs, int decoration) {
+        super(context, attrs);
+        this.decoration = decoration;
         density = getResources().getDisplayMetrics().density;
         baubleGradient = new RadialGradient(-dp(2), -dp(3), dp(11),
                 Color.rgb(222, 176, 172), BERRY, Shader.TileMode.CLAMP);
@@ -77,19 +91,21 @@ public final class MyPlanChristmasView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         updateSeason();
-        if (decoration != PENNANTS) {
+        if (hasAnimatedMotif()) {
             getViewTreeObserver().addOnScrollChangedListener(scrollListener);
         }
         updateMotionPreference();
+        post(this::syncPageEdges);
         post(this::syncAnimation);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         stopAnimation();
-        if (decoration != PENNANTS && getViewTreeObserver().isAlive()) {
+        if (hasAnimatedMotif() && getViewTreeObserver().isAlive()) {
             getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
         }
+        removePageEdges();
         super.onDetachedFromWindow();
     }
 
@@ -99,6 +115,7 @@ public final class MyPlanChristmasView extends View {
         if (!isAttachedToWindow()) return;
         if (visibility == VISIBLE) {
             updateSeason();
+            syncPageEdges();
             updateMotionPreference();
             post(this::syncAnimation);
         } else {
@@ -115,9 +132,48 @@ public final class MyPlanChristmasView extends View {
     private void updateSeason() {
         seasonal = Calendar.getInstance().get(Calendar.MONTH) == Calendar.DECEMBER;
         setVisibility(seasonal ? VISIBLE : decoration == CARD_GAP ? INVISIBLE : GONE);
-        if (seasonal && (decoration == AVATAR_STAGE || decoration == PENNANTS) && tree == null) {
+        if (seasonal && decoration != TITLE_STAR && decoration != CARD_GAP && tree == null) {
             tree = BitmapFactory.decodeResource(getResources(), R.drawable.my_plan_christmas_tree);
         }
+    }
+
+    private void syncPageEdges() {
+        if (decoration != PENNANTS || !isAttachedToWindow()) return;
+        if (!seasonal) {
+            removePageEdges();
+            return;
+        }
+        if (pageEdges != null) return;
+        View content = getRootView().findViewById(R.id.fragment_container);
+        if (content == null) content = getRootView().findViewById(android.R.id.content);
+        if (!(content instanceof ViewGroup)) return;
+        pageContent = (ViewGroup) content;
+        pageEdges = new MyPlanChristmasView(getContext(), null, PAGE_EDGES);
+        // Android overlays are visual only. The page underneath owns every touch and focus event.
+        pageContent.getOverlay().add(pageEdges);
+        pageContent.addOnLayoutChangeListener(pageLayoutListener);
+        layoutPageEdges();
+    }
+
+    private void layoutPageEdges() {
+        if (pageContent == null || pageEdges == null) return;
+        int width = pageContent.getWidth();
+        int height = pageContent.getHeight();
+        pageEdges.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+        pageEdges.layout(0, 0, width, height);
+    }
+
+    private void removePageEdges() {
+        if (pageContent == null || pageEdges == null) return;
+        pageContent.removeOnLayoutChangeListener(pageLayoutListener);
+        pageContent.getOverlay().remove(pageEdges);
+        pageEdges = null;
+        pageContent = null;
+    }
+
+    private boolean hasAnimatedMotif() {
+        return decoration != PENNANTS && decoration != PAGE_EDGES;
     }
 
     private void updateMotionPreference() {
@@ -128,7 +184,7 @@ public final class MyPlanChristmasView extends View {
     }
 
     private void syncAnimation() {
-        boolean shouldAnimate = seasonal && decoration != PENNANTS && motionEnabled
+        boolean shouldAnimate = seasonal && hasAnimatedMotif() && motionEnabled
                 && isAttachedToWindow() && isShown() && getWindowVisibility() == VISIBLE
                 && getLocalVisibleRect(visibleArea);
         if (shouldAnimate && motion == null) {
@@ -173,6 +229,9 @@ public final class MyPlanChristmasView extends View {
                 break;
             case CARD_GAP:
                 drawBauble(canvas, floatOffset);
+                break;
+            case PAGE_EDGES:
+                drawPageEdges(canvas);
                 break;
             default:
                 break;
@@ -233,6 +292,19 @@ public final class MyPlanChristmasView extends View {
                 ? getWidth() - dp(15) : dp(15);
         drawTree(canvas, treeX, getHeight() - dp(2), dp(19));
         drawBauble(canvas, 0f);
+    }
+
+    private void drawPageEdges(Canvas canvas) {
+        float left = dp(9);
+        float right = getWidth() - left;
+        float top = dp(100);
+        float span = getHeight() - top - dp(58);
+        if (span < dp(40)) return;
+        // Ornaments stay within the outer 16dp, outside the app's 20dp content gutters.
+        drawTree(canvas, left, top + span * .17f, dp(13));
+        drawSnowflake(canvas, right, top + span * .39f, dp(5), dp(.8f), SAGE);
+        drawSnowflake(canvas, left, top + span * .65f, dp(4.25f), dp(.72f), GOLD);
+        drawTree(canvas, right, top + span * .84f, dp(12));
     }
 
     private void drawTitleStar(Canvas canvas, float offset) {
