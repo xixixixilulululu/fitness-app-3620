@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_avatar_measurements">Avatar measurements</string>
+    <string name="profile_avatar_measurements_help">Optional measurements in inches adjust your avatar in My Plan.</string>
+    <string name="profile_chest_label">Chest circumference</string>
+    <string name="profile_thigh_label">Thigh circumference</string>
+    <string name="profile_chest_error">Enter a chest measurement from 15 to 120 inches.</string>
+    <string name="profile_thigh_error">Enter a thigh measurement from 8 to 80 inches.</string>
+</resources>

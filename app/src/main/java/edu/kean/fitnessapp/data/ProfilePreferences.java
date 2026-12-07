@@ -19,6 +19,8 @@ public final class ProfilePreferences {
     private static final String KEY_NAME = "profile_name";
     private static final String KEY_HEIGHT = "profile_height_cm";
     private static final String KEY_WEIGHT = "profile_weight_kg";
+    private static final String KEY_CHEST_CM = "profile_chest_cm";
+    private static final String KEY_THIGH_CM = "profile_thigh_cm";
     private static final String KEY_TARGET_WEIGHT_KG = "profile_target_weight_kg";
     private static final double KG_PER_LB = 0.45359237;
     private static final double CM_PER_INCH = 2.54;
@@ -41,6 +43,8 @@ public final class ProfilePreferences {
     public String getName() { return data.getString(KEY_NAME, ""); }
     public String getHeightCm() { return data.getString(KEY_HEIGHT, ""); }
     public String getWeightKg() { return data.getString(KEY_WEIGHT, ""); }
+    public String getChestCm() { return data.getString(KEY_CHEST_CM, ""); }
+    public String getThighCm() { return data.getString(KEY_THIGH_CM, ""); }
 
     /** Uses the existing My Plan choice so the two screens share the same stored value. */
     public boolean isFemaleAvatar() {
@@ -54,6 +58,8 @@ public final class ProfilePreferences {
     // Keep old saved kg/cm values intact and convert only at the UI boundary.
     public String getWeightLbs() { return metricToDisplay(getWeightKg(), KG_PER_LB); }
     public String getHeightInches() { return metricToDisplay(getHeightCm(), CM_PER_INCH); }
+    public String getChestInches() { return metricToDisplay(getChestCm(), CM_PER_INCH); }
+    public String getThighInches() { return metricToDisplay(getThighCm(), CM_PER_INCH); }
     public String getTargetWeightLbs() {
         return metricToDisplay(data.getString(KEY_TARGET_WEIGHT_KG, ""), KG_PER_LB);
     }
@@ -78,11 +84,24 @@ public final class ProfilePreferences {
     /** API for the pounds/inches Profile UI. Existing kg/cm storage remains compatible. */
     public void saveDetailsImperial(String name, String pounds, String inches,
                                     String goal, String lifestyle, String targetPounds) {
-        // Keep existing on-disk metric keys; convert the displayed units before saving.
-        saveDetails(name, toMetricString(inches, CM_PER_INCH),
-                toMetricString(pounds, KG_PER_LB), goal, lifestyle);
-        data.edit().putString(KEY_TARGET_WEIGHT_KG,
-                toMetricString(targetPounds, KG_PER_LB)).apply();
+        editDetailsImperial(name, pounds, inches, goal, lifestyle, targetPounds).apply();
+    }
+
+    public void saveDetailsImperial(String name, String pounds, String inches,
+                                    String goal, String lifestyle, String targetPounds,
+                                    String chestInches, String thighInches) {
+        editDetailsImperial(name, pounds, inches, goal, lifestyle, targetPounds)
+                .putString(KEY_CHEST_CM, toMetricString(chestInches, CM_PER_INCH))
+                .putString(KEY_THIGH_CM, toMetricString(thighInches, CM_PER_INCH))
+                .apply();
+    }
+
+    private SharedPreferences.Editor editDetailsImperial(String name, String pounds, String inches,
+                                                          String goal, String lifestyle,
+                                                          String targetPounds) {
+        return editDetails(name, toMetricString(inches, CM_PER_INCH),
+                toMetricString(pounds, KG_PER_LB), goal, lifestyle)
+                .putString(KEY_TARGET_WEIGHT_KG, toMetricString(targetPounds, KG_PER_LB));
     }
 
     public void logWeightLbs(double pounds) {
@@ -111,13 +130,17 @@ public final class ProfilePreferences {
     /** Saves metric storage values; heightCm comes before weightKg for main-branch compatibility. */
     public void saveDetails(String name, String heightCm, String weightKg,
                             String goal, String lifestyle) {
-        data.edit()
+        editDetails(name, heightCm, weightKg, goal, lifestyle).apply();
+    }
+
+    private SharedPreferences.Editor editDetails(String name, String heightCm, String weightKg,
+                                                  String goal, String lifestyle) {
+        return data.edit()
                 .putString(KEY_NAME, name)
                 .putString(KEY_HEIGHT, heightCm)
                 .putString(KEY_WEIGHT, weightKg)
                 .putString(KEY_GOAL, goal)
-                .putString(KEY_LIFESTYLE, lifestyle)
-                .apply();
+                .putString(KEY_LIFESTYLE, lifestyle);
     }
 
     public void saveBeforePhotoUri(String uri) {

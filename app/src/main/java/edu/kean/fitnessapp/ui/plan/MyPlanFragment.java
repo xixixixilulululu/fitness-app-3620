@@ -293,7 +293,7 @@ public class MyPlanFragment extends Fragment {
                 ? View.VISIBLE : View.GONE);
         String height = profile.getHeightCm();
         String weight = profile.getWeightKg();
-        avatar.setMeasurements(height, weight);
+        avatar.setMeasurements(height, weight, profile.getChestCm(), profile.getThighCm());
         int trainingLevel = preferences.getAvatarTrainingLevel();
         avatar.setTrainingLevel(trainingLevel);
         trainingProgress.setText(trainingLevel == 0 ? getString(R.string.avatar_training_start)

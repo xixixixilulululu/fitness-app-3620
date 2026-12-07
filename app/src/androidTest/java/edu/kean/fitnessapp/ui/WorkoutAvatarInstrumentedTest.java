@@ -1,5 +1,6 @@
 package edu.kean.fitnessapp.ui;
 
+import static androidx.test.espresso.Espresso.closeSoftKeyboard;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.replaceText;
@@ -16,10 +17,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
-import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -30,6 +29,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.DatePicker;
 
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
@@ -45,7 +45,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.List;
 
 import edu.kean.fitnessapp.MainActivity;
 import edu.kean.fitnessapp.R;
@@ -58,7 +61,8 @@ public class WorkoutAvatarInstrumentedTest {
     private Context context;
     private SharedPreferences profileStore;
     private SharedPreferences avatarStore;
-    private Activity activity;
+    private ActivityScenario<MainActivity> scenario;
+    private MainActivity activity;
 
     @Before
     public void openApp() {
@@ -68,16 +72,14 @@ public class WorkoutAvatarInstrumentedTest {
         avatarStore = context.getSharedPreferences("fitness_avatar_preferences", Context.MODE_PRIVATE);
         avatarStore.edit().clear().commit();
 
-        Intent intent = new Intent(context, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        activity = InstrumentationRegistry.getInstrumentation().startActivitySync(intent);
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        scenario = ActivityScenario.launch(MainActivity.class);
+        scenario.onActivity(launchedActivity -> activity = launchedActivity);
     }
 
     @After
     public void cleanUp() {
-        if (activity != null) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(activity::finishAndRemoveTask);
+        if (scenario != null) {
+            scenario.close();
         }
         if (profileStore != null) {
             profileStore.edit().clear().commit();
@@ -196,6 +198,80 @@ public class WorkoutAvatarInstrumentedTest {
             assertEquals("Sedentary", profile.getLifestyle());
         } finally {
             male.recycle();
+        }
+    }
+
+    @Test
+    public void savedCircumferencesChangeChestAndThighsIndependently() {
+        ProfilePreferences profile = new ProfilePreferences(context);
+        String goal = context.getString(R.string.profile_goal_general);
+        profile.saveDetailsImperial("Jamie", "150", "68", goal, "Sedentary", "");
+        profile.setFemaleAvatar(true);
+
+        List<Bitmap> frames = new ArrayList<>();
+        try {
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_chest)).perform(scrollTo()).check(matches(withText("")));
+            onView(withId(R.id.profile_thigh)).perform(scrollTo()).check(matches(withText("")));
+            onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+            onView(withId(R.id.nav_my_plan)).perform(click());
+            onView(withId(R.id.workout_avatar_female)).check(matches(isChecked()));
+            Bitmap baseline = recordAvatar(frames);
+
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_chest)).perform(scrollTo(), replaceText("44"));
+            onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+            assertEquals("44", profile.getChestInches());
+            assertEquals("", profile.getThighInches());
+            onView(withId(R.id.nav_my_plan)).perform(click());
+            Bitmap chestOnly = recordAvatar(frames);
+
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_chest)).perform(scrollTo()).check(matches(withText("44")));
+            onView(withId(R.id.profile_thigh)).perform(scrollTo(), replaceText("0"));
+            onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+            onView(withText(R.string.profile_thigh_error)).check(matches(isDisplayed()));
+            assertEquals("", profile.getThighInches());
+            onView(withId(R.id.profile_thigh)).perform(scrollTo(), replaceText("28"));
+            onView(withId(R.id.profile_thigh)).check(matches(withText("28")));
+            closeSoftKeyboard();
+            onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+            assertEquals("28", profile.getThighInches());
+            assertEquals(111.76, Double.parseDouble(profile.getChestCm()), 0.01);
+            assertEquals(71.12, Double.parseDouble(profile.getThighCm()), 0.01);
+            assertEquals("68", profile.getHeightInches());
+            assertEquals("150", profile.getWeightLbs());
+            assertEquals(goal, profile.getGoal());
+            assertTrue(profile.isFemaleAvatar());
+            onView(withId(R.id.nav_my_plan)).perform(click());
+            assertCircumferencesAffectSeparateRegions(baseline, chestOnly, recordAvatar(frames));
+
+            onView(withId(R.id.nav_profile)).perform(click());
+            onView(withId(R.id.profile_thigh)).perform(scrollTo()).check(matches(withText("28")));
+            onView(withId(R.id.profile_thigh)).perform(replaceText(""));
+            onView(withId(R.id.profile_chest)).perform(scrollTo(), replaceText(""));
+            onView(withId(R.id.profile_save_button)).perform(scrollTo(), click());
+            assertEquals("", profile.getChestCm());
+            assertEquals("", profile.getThighCm());
+            onView(withId(R.id.nav_my_plan)).perform(click());
+            assertTrue("Clearing optional fields should restore the prior proportions",
+                    baseline.sameAs(recordAvatar(frames)));
+
+            WorkoutAvatarView avatar = activity.findViewById(R.id.workout_avatar);
+            Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+            instrumentation.runOnMainSync(() -> {
+                avatar.setAvatarStyle(WorkoutAvatarView.AvatarStyle.MALE);
+                avatar.setMeasurements(profile.getHeightCm(), profile.getWeightKg());
+            });
+            Bitmap maleBaseline = recordAvatar(frames);
+            instrumentation.runOnMainSync(() -> avatar.setMeasurements(
+                    profile.getHeightCm(), profile.getWeightKg(), "111.76", ""));
+            Bitmap maleChestOnly = recordAvatar(frames);
+            instrumentation.runOnMainSync(() -> avatar.setMeasurements(
+                    profile.getHeightCm(), profile.getWeightKg(), "111.76", "71.12"));
+            assertCircumferencesAffectSeparateRegions(maleBaseline, maleChestOnly, recordAvatar(frames));
+        } finally {
+            for (Bitmap frame : frames) frame.recycle();
         }
     }
 
@@ -350,6 +426,37 @@ public class WorkoutAvatarInstrumentedTest {
             }
         }
         instrumentation.waitForIdleSync();
+    }
+
+    private Bitmap recordAvatar(List<Bitmap> frames) {
+        Bitmap frame = renderAvatar();
+        frames.add(frame);
+        return frame;
+    }
+
+    private static void assertCircumferencesAffectSeparateRegions(Bitmap baseline, Bitmap chest,
+                                                                   Bitmap chestAndThigh) {
+        assertFalse("Chest circumference should change the upper torso",
+                samePixelsInBand(baseline, chest, .31f, .45f));
+        assertTrue("Chest circumference should leave the thighs unchanged",
+                samePixelsInBand(baseline, chest, .57f, .70f));
+        assertTrue("Thigh circumference should leave the upper torso unchanged",
+                samePixelsInBand(chest, chestAndThigh, .31f, .45f));
+        assertFalse("Thigh circumference should change the upper legs",
+                samePixelsInBand(chest, chestAndThigh, .57f, .70f));
+    }
+
+    private static boolean samePixelsInBand(Bitmap first, Bitmap second, float top, float bottom) {
+        assertEquals(first.getWidth(), second.getWidth());
+        assertEquals(first.getHeight(), second.getHeight());
+        int width = first.getWidth();
+        int y = Math.round(top * first.getHeight());
+        int rows = Math.round(bottom * first.getHeight()) - y;
+        int[] firstPixels = new int[width * rows];
+        int[] secondPixels = new int[width * rows];
+        first.getPixels(firstPixels, 0, width, 0, y, width, rows);
+        second.getPixels(secondPixels, 0, width, 0, y, width, rows);
+        return Arrays.equals(firstPixels, secondPixels);
     }
 
     private Bitmap renderAvatar() {

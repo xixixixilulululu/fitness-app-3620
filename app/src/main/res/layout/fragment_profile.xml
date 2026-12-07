@@ -175,6 +175,52 @@
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/profile_avatar_measurements"
+                    android:textAppearance="@style/TextAppearance.Fitness.CardTitle" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/profile_avatar_measurements_help"
+                    android:textAppearance="@style/TextAppearance.Fitness.Metadata" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/profile_chest_container"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:hint="@string/profile_chest_label"
+                    app:suffixText="@string/profile_height_unit">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/profile_chest"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/profile_thigh_container"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:hint="@string/profile_thigh_label"
+                    app:suffixText="@string/profile_height_unit">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/profile_thigh"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/profile_save_button"
                     style="@style/Widget.Fitness.PrimaryButton"

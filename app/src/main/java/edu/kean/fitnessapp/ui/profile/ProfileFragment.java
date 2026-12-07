@@ -43,6 +43,10 @@ public class ProfileFragment extends Fragment {
     private TextInputEditText nameInput;
     private TextInputEditText weightInput;
     private TextInputEditText heightInput;
+    private TextInputEditText chestInput;
+    private TextInputEditText thighInput;
+    private TextInputLayout chestContainer;
+    private TextInputLayout thighContainer;
     private ChipGroup genderInput;
     private MaterialAutoCompleteTextView goalInput;
     private TextInputEditText targetWeightInput;
@@ -79,6 +83,10 @@ public class ProfileFragment extends Fragment {
         nameInput = view.findViewById(R.id.profile_name);
         weightInput = view.findViewById(R.id.profile_weight);
         heightInput = view.findViewById(R.id.profile_height);
+        chestInput = view.findViewById(R.id.profile_chest);
+        thighInput = view.findViewById(R.id.profile_thigh);
+        chestContainer = view.findViewById(R.id.profile_chest_container);
+        thighContainer = view.findViewById(R.id.profile_thigh_container);
         genderInput = view.findViewById(R.id.profile_gender);
         // Reload the persisted selection instead of restoring a potentially stale view state.
         genderInput.setSaveFromParentEnabled(false);
@@ -104,6 +112,8 @@ public class ProfileFragment extends Fragment {
         nameInput.setText(preferences.getName());
         weightInput.setText(preferences.getWeightLbs());
         heightInput.setText(preferences.getHeightInches());
+        chestInput.setText(preferences.getChestInches());
+        thighInput.setText(preferences.getThighInches());
         targetWeightInput.setText(preferences.getTargetWeightLbs());
         String[] goalOptions = getResources().getStringArray(R.array.profile_goal_options);
         goalInput.setAdapter(new ArrayAdapter<>(requireContext(),
@@ -195,23 +205,36 @@ public class ProfileFragment extends Fragment {
                 ? View.VISIBLE : View.GONE);
     }
 
-    private boolean validNumber(String input, TextInputEditText field,
-                                double min, double max, int errorMessage) {
+    private static boolean isOptionalNumberInRange(String input, double min, double max) {
         if (input.isEmpty()) return true;
         try {
             double value = Double.parseDouble(input);
-            if ((!Double.isNaN(value) && !Double.isInfinite(value)) && value >= min && value <= max) return true;
+            return value >= min && value <= max;
         } catch (NumberFormatException ignored) {
-            // Show an inline error below the field.
+            return false;
         }
+    }
+
+    private boolean validNumber(String input, TextInputEditText field,
+                                double min, double max, int errorMessage) {
+        if (isOptionalNumberInRange(input, min, max)) return true;
         field.setError(getString(errorMessage));
         return false;
+    }
+
+    private boolean validCircumference(String input, TextInputLayout container,
+                                       double min, double max, int errorMessage) {
+        boolean valid = isOptionalNumberInRange(input, min, max);
+        container.setError(valid ? null : getString(errorMessage));
+        return valid;
     }
 
     private boolean saveDetails(boolean showToast) {
         String name = textOf(nameInput);
         String weightLbs = textOf(weightInput);
         String heightInches = textOf(heightInput);
+        String chestInches = textOf(chestInput);
+        String thighInches = textOf(thighInput);
         String goal = textOf(goalInput);
         String lifestyle = textOf(lifestyleInput);
         String targetLbs = isWeightGoal(goal) ? textOf(targetWeightInput) : "";
@@ -241,9 +264,17 @@ public class ProfileFragment extends Fragment {
                         R.string.profile_target_weight_error)) {
             return false;
         }
+        if (!validCircumference(chestInches, chestContainer, 15, 120, R.string.profile_chest_error)) {
+            chestInput.requestFocus();
+            return false;
+        }
+        if (!validCircumference(thighInches, thighContainer, 8, 80, R.string.profile_thigh_error)) {
+            thighInput.requestFocus();
+            return false;
+        }
 
         preferences.saveDetailsImperial(name, weightLbs, heightInches,
-                goal, lifestyle, targetLbs);
+                goal, lifestyle, targetLbs, chestInches, thighInches);
         if (showToast) {
             Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
         }

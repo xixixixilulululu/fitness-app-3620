@@ -67,6 +67,11 @@ public final class WorkoutAvatarView extends View {
     private static final float MAX_RENDER_EDGE = 640f;
     private static final float CAMERA_SIN = 0.13917f;
     private static final float CAMERA_COS = 0.99027f;
+    private static final float REFERENCE_CHEST_CM = 96f;
+    private static final float REFERENCE_THIGH_CM = 54f;
+    private static final float CHEST_BAND_BOTTOM = 1.55f;
+    private static final float CHEST_BAND_PEAK = 1.94f;
+    private static final float CHEST_BAND_TOP = 2.17f;
 
     private final List<Part> model = new ArrayList<>();
     private final Paint stagePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -92,6 +97,8 @@ public final class WorkoutAvatarView extends View {
 
     private float heightScale = 1f;
     private float widthScale = 1f;
+    private float chestScale = 1f;
+    private float thighScale = 1f;
     private float rotationDegrees = DEFAULT_ROTATION;
     private AvatarStyle avatarStyle = AvatarStyle.MALE;
     private int trainingLevel;
@@ -147,10 +154,25 @@ public final class WorkoutAvatarView extends View {
 
     /** Measurements vary the illustrative proportions, with no health or physique inference. */
     public void setMeasurements(@Nullable String heightCm, @Nullable String weightKg) {
+        setMeasurements(heightCm, weightKg, null, null);
+    }
+
+    public void setMeasurements(@Nullable String heightCm, @Nullable String weightKg,
+                                @Nullable String chestCm, @Nullable String thighCm) {
         float height = readMeasurement(heightCm, 170f);
         float weight = readMeasurement(weightKg, 70f);
-        heightScale = clamp(1f + (height - 170f) / 250f, 0.86f, 1.11f);
-        widthScale = clamp((float) Math.pow(weight / 70f, 0.40), 0.76f, 1.33f);
+        float nextHeightScale = clamp(1f + (height - 170f) / 250f, 0.86f, 1.11f);
+        float nextWidthScale = clamp((float) Math.pow(weight / 70f, 0.40), 0.76f, 1.33f);
+        float nextChestScale = circumferenceScale(chestCm, REFERENCE_CHEST_CM);
+        float nextThighScale = circumferenceScale(thighCm, REFERENCE_THIGH_CM);
+        boolean meshChanged = nextChestScale != chestScale || nextThighScale != thighScale;
+        if (!meshChanged && nextHeightScale == heightScale && nextWidthScale == widthScale) return;
+
+        heightScale = nextHeightScale;
+        widthScale = nextWidthScale;
+        chestScale = nextChestScale;
+        thighScale = nextThighScale;
+        if (meshChanged) buildModel();
         refreshFrame();
     }
 
@@ -551,6 +573,7 @@ public final class WorkoutAvatarView extends View {
                 {0f, 2.170f, 0.005f, 0.124f, 0.113f},
                 {0f, 2.178f, 0.005f, 0.107f, 0.098f},
         };
+        scaleRingBand(shirt, chestScale, CHEST_BAND_BOTTOM, CHEST_BAND_PEAK, CHEST_BAND_TOP);
         model.add(new Part(shirt, 36, 1f, SHIRT, new int[]{
                 CORE, CORE, CORE, CORE, UPPER_BODY,
                 UPPER_BODY, UPPER_BODY, UPPER_BODY, UPPER_BODY, UPPER_BODY
@@ -561,8 +584,11 @@ public final class WorkoutAvatarView extends View {
                 {0f, 2.166f, 0.005f, 0.136f, 0.120f},
                 {0f, 2.179f, 0.005f, 0.121f, 0.103f}
         }, 32, 1f, TRIM, UPPER_BODY);
-        addEllipsoid(0.147f, 1.978f, 0.220f + 0.024f * definition, 0.037f, 0.010f, 0.012f,
-                1f, TRIM, UPPER_BODY);
+        float badgeHeight = 1.978f;
+        float badgeScale = bandScale(badgeHeight, chestScale,
+                CHEST_BAND_BOTTOM, CHEST_BAND_PEAK, CHEST_BAND_TOP);
+        addEllipsoid(0.147f * badgeScale, badgeHeight, (0.220f + 0.024f * definition) * badgeScale,
+                0.037f, 0.010f, 0.012f, 1f, TRIM, UPPER_BODY);
         addEllipsoid(0f, 2.168f, 0.005f, 0.111f, 0.133f, 0.100f,
                 0.29f, SKIN, NO_FOCUS);
         addHead(female);
@@ -629,11 +655,36 @@ public final class WorkoutAvatarView extends View {
                             0.162f + 0.030f * definition},
                     {s * 0.130f, 1.30f, 0f, 0.025f, 0.025f},
             };
+            scaleRingBand(leg, thighScale, 0.606f, 1.088f, 1.30f);
             model.add(new Part(leg, 32, 1f, JOGGERS, new int[]{
                     LEG, LEG, LEG_CALVES, LEG_CALVES, THIGH, THIGH, THIGH, THIGH, THIGH
             }));
             addShoe(s);
         }
+    }
+
+    private static float circumferenceScale(@Nullable String measurementCm, float referenceCm) {
+        float circumferenceCm = readMeasurement(measurementCm, referenceCm);
+        return clamp((float) Math.sqrt(circumferenceCm / referenceCm), 0.75f, 1.28f);
+    }
+
+    private static void scaleRingBand(float[][] rings, float scale, float bottom,
+                                      float peak, float top) {
+        if (scale == 1f) return;
+        // Change radii around each ring's axis so adjoining regions retain their lengths.
+        for (float[] ring : rings) {
+            float radiusScale = bandScale(ring[1], scale, bottom, peak, top);
+            ring[3] *= radiusScale;
+            ring[4] *= radiusScale;
+        }
+    }
+
+    private static float bandScale(float height, float scale, float bottom, float peak, float top) {
+        if (height <= bottom || height >= top) return 1f;
+        float distance = height < peak ? (height - bottom) / (peak - bottom)
+                : (top - height) / (top - peak);
+        float blend = distance * distance * (3f - 2f * distance);
+        return 1f + (scale - 1f) * blend;
     }
 
     private void addHead(boolean female) {
